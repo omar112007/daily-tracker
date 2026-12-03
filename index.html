@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Habit Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@700&family=Inter:wght@400;600&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}:root{color-scheme:light}
+.login{max-width:380px;width:100%;margin:8vh auto;display:grid;gap:10px}.login input{width:100%}
+/* Layout: header + three tabs. Today = habits beside to-do lists. Solid cards float over the user's background. */
+:root{--paper:#f1f5f4;--card:#ffffff;--line:#d8e2e3;--ink:#17243a;--soft:#586579;--pen:#147a4b;--onpen:#fff;--red:#c0343f;--blue:#2457b8;--tint:#e4f2ea;--rtint:#fbe8ea;--alpha:55%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#111820;--card:#18222c;--line:#2e3e4c;--ink:#e7eef5;--soft:#a5b3c2;--pen:#55cf93;--onpen:#0b1a12;--red:#ff8a92;--blue:#8cb2ff;--tint:#183629;--rtint:#3b2229;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#111820;--card:#18222c;--line:#2e3e4c;--ink:#e7eef5;--soft:#a5b3c2;--pen:#55cf93;--onpen:#0b1a12;--red:#ff8a92;--blue:#8cb2ff;--tint:#183629;--rtint:#3b2229;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;min-height:100vh}
+#bg{position:fixed;inset:0;z-index:-1;background:var(--paper) center/cover}
+main{max-width:1100px;margin:auto;padding-block:16px 90px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+h1,h2{font-family:Kalam,cursive;margin:0;line-height:1.25}h1{font-size:1.8rem}h2{font-size:1.3rem}
+.card{background:color-mix(in srgb,var(--card) var(--alpha),transparent);border:1px solid color-mix(in srgb,#fff 55%,var(--line));border-radius:var(--radius,22px);padding:16px;min-width:0;-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 #ffffff80,0 8px 30px #0000002e}
+button:not(.on,.v1,.v0,.sw),input:not([type=range],.title){background:color-mix(in srgb,var(--card) 55%,transparent)}
+p{margin:4px 0;color:var(--soft)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-width:0}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.on,button.on{background:var(--pen);color:var(--onpen);border-color:var(--pen);font-weight:600}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.line{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.head{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pen) var(--p,0%),var(--line) 0)}
+.ring b{width:60px;height:60px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+nav{display:flex;gap:6px}nav button{flex:1}
+.view{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
+@media(min-width:700px){#vToday{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.mk{width:42px;height:38px;padding:0;font-weight:600}
+.v1{background:var(--tint);color:var(--pen)}.v0{background:var(--rtint);color:var(--red)}
+.small{font-size:12px;color:var(--soft)}
+.tick{width:28px;height:28px;border-radius:50%;padding:0;border:2px solid var(--c);flex:none;color:transparent}
+.tick:hover{color:var(--c)}
+.task{transition:opacity .35s,transform .35s}.task.gone{opacity:0;transform:translateX(40px);text-decoration:line-through}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+.title{border-color:transparent;background:transparent;font:700 1.2rem Kalam,cursive;flex:1;padding:2px 4px}
+input[type=color]{width:42px;height:36px;padding:3px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+.sw{height:74px;border:2px solid var(--line);display:flex;align-items:flex-end;justify-content:center;padding:4px;background-size:cover}
+.sw span{background:var(--card);border-radius:5px;padding:0 6px;font-size:12px}.sw.sel{border-color:var(--pen);box-shadow:0 0 0 2px var(--pen)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--line);padding:0;text-align:center;min-width:30px;height:30px}
+th.name{position:sticky;left:0;background:var(--card);text-align:left;padding:0 8px;white-space:nowrap;z-index:1}
+td button{width:100%;height:30px;border:0;border-radius:0;padding:0;background:transparent}
+.today{outline:2px solid var(--blue);outline-offset:-2px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) 1fr 74px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.fill{height:100%;background:var(--pen)}
+svg{display:block;width:100%;height:auto;min-width:560px}svg text{fill:var(--soft);font:11px Inter,sans-serif}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;align-items:center;width:max-content;max-width:92%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;box-shadow:0 4px 18px #0004;z-index:5}
+@media(prefers-reduced-motion:reduce){.task{transition:none}}
+</style></head><body>
+<div id="bg"></div>
+<main id="auth">
+ <form class="card login" id="loginForm">
+  <h1>Trying to be 1% better</h1>
+  <label for="email">Email</label><input id="email" type="email" autocomplete="email" required>
+  <label for="pass">Password (6 characters or more)</label><input id="pass" type="password" autocomplete="current-password" minlength="6" required>
+  <button class="on" id="signin">Sign in</button>
+  <button type="button" id="signup">Create a new account</button>
+  <button type="button" id="reset">Forgot my password</button>
+  <p id="msg" role="status"></p>
+ </form>
+</main>
+<main id="app" hidden>
+<div><div class="row" style="justify-content:space-between"><button data-v="Style" id="gear" class="card" style="padding:8px 14px">⚙ Customize</button><button id="out" class="card" style="padding:8px 14px">Sign out</button></div></div>
+<header class="card head">
+ <div class="grow"><h1>Trying to be 1% better</h1><div id="date" class="small"></div><div id="status" role="status" class="small">Loading your tracker…</div></div>
+ <div class="ring" id="ring"><b id="pct">0%</b></div>
+</header>
+<nav class="card" style="padding:6px" aria-label="Pages"><button data-v="Today">Today</button><button data-v="Progress">Progress</button></nav>
+
+<div class="view" id="vToday">
+ <section class="card" id="habitsCard"><h2 id="habitsTitle">Habits</h2>
+  <div class="row" style="margin:8px 0"><input type="date" id="day" aria-label="Day"><button id="goToday">Today</button><span id="prayers" class="small"></span></div>
+  <div id="checks"></div>
+  <div class="row" style="margin-top:12px"><label for="sleep">Sleep (hours)</label><input id="sleep" type="number" min="0" max="16" step="0.5" style="width:90px"></div>
+  <div class="row" id="moods" style="margin-top:10px"></div>
+ </section>
+ <div class="stack">
+  <div class="stack" id="lists"></div>
+  <form class="card row" id="addList"><input id="newList" class="grow" maxlength="30" placeholder="New list name, e.g. Study" aria-label="New list name"><input type="color" id="newColor" value="#2457b8" aria-label="New list color"><button>Add list</button></form>
+ </div>
+</div>
+
+<div class="view" id="vProgress" hidden>
+ <section class="card row" style="justify-content:center"><button id="prev" aria-label="Previous month">‹</button><strong id="month"></strong><button id="next" aria-label="Next month">›</button></section>
+ <section class="card"><h2>Month grid</h2><p>Tap a box: ✓ done, ✗ missed, tap again to clear.</p><div class="scroll"><table id="grid"></table></div></section>
+ <section class="card"><h2>Habit scores</h2><p>Share of marked days you completed each habit.</p><div id="bars"></div></section>
+ <section class="card"><h2>Daily progress (%)</h2><div class="scroll" id="cDone"></div></section>
+ <section class="card"><h2>Sleep (hours)</h2><div class="scroll" id="cSleep"></div></section>
+ <section class="card"><h2>Mood</h2><div class="scroll" id="cMood"></div></section>
+</div>
+
+<div class="view" id="vStyle" hidden>
+ <section class="card"><h2>Boards</h2>
+  <div class="row" style="margin:10px 0"><label for="hName">Habits board name</label><input id="hName" class="grow" maxlength="30" dir="auto"></div>
+  <div class="row"><label for="radius">Corner roundness</label><input type="range" id="radius" min="0" max="28" class="grow"></div>
+  <p>Pick a top color and a fill color for each board.</p><div id="boards"></div>
+ </section>
+ <section class="card"><h2>Background</h2><div class="swatches" id="swatches"></div>
+  <div class="row"><label for="bgColor">My own color</label><input type="color" id="bgColor" value="#9cc5b5"></div>
+  <div class="row" style="margin-top:10px"><label for="photo">My own photo</label><input type="file" id="photo" accept="image/*" class="grow"></div>
+  <div class="row" style="margin-top:10px"><label for="alpha">Glass solidness</label><input type="range" id="alpha" min="35" max="95" class="grow"></div>
+ </section>
+ <section class="card"><h2>My habits</h2><div id="edit"></div>
+  <form class="row" id="add" style="margin-top:10px"><input id="newh" class="grow" maxlength="40" placeholder="New habit" aria-label="New habit"><button>Add habit</button></form>
+ </section>
+</div>
+</main>
+<div id="toast" hidden role="status"><span id="tmsg" class="grow"></span><button id="undo">Undo</button></div>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const PR=['fajr','dhuhr','asr','maghrib','isha'];
+const DEF=[...['Fajr prayer','Dhuhr prayer','Asr prayer','Maghrib prayer','Isha prayer'].map((n,i)=>({id:PR[i],name:n})),
+...['Read Quran','Wake up at 5 AM','Study 2+ hours','10k steps','Drink water','Eat healthy','Screen time under 3 hours','Clean the room','Prepare for tomorrow','No soft drinks','No procrastination'].map((n,i)=>({id:'h'+i,name:n}))];
+const MOODS=['Sad','Tired','Neutral','Happy','Very happy'];
+const BGS={aurora:['Aurora','radial-gradient(at 15% 20%,#ff8fc7,transparent 55%),radial-gradient(at 85% 15%,#6ec3ff,transparent 55%),radial-gradient(at 70% 85%,#9b7bff,transparent 60%),radial-gradient(at 15% 90%,#5ee0c0,transparent 55%),#8aa4f0'],paper:['Notebook','linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 24px,var(--paper)'],plain:['Plain','var(--paper)'],sunrise:['Sunrise','linear-gradient(160deg,#ffd6a5,#ff9e9e,#a99be0)'],sea:['Sea','linear-gradient(160deg,#a8e6e1,#3d8fb8,#1d3f6e)'],forest:['Forest','linear-gradient(160deg,#cfe3a8,#4f8f65,#173d34)'],night:['Night sky','radial-gradient(#fff9 1px,transparent 1.5px) 0 0/47px 53px,linear-gradient(#0d1230,#35285e)'],desert:['Desert','linear-gradient(175deg,#9fd0e8 0 40%,#f1d39b 40%,#c98d54)']};
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let TODAY=iso(new Date()),sel=TODAY,view='Today',data={},ready=false,col=null,dirty={},busy={},shown='',drafts={},armed='',undoFn=null,timer;
+const habits=()=>data.habits?.list||DEF;
+const lists=()=>data.todo?.lists||[{id:'main',name:'To do',color:'#147a4b',tasks:[]}];
+const look=()=>({bg:'aurora',color:'#9cc5b5',glass:55,radius:22,hName:'Habits',hColor:'#147a4b',hFill:'',...data.look});
+const dayDoc=k=>data['d-'+k]||{h:{}};
+function save(id,doc){if(!ready)return;data[id]=doc;dirty[id]=1;render();flush(id)}
+async function flush(id){
+ if(!col||busy[id])return;busy[id]=1;
+ try{while(dirty[id]){delete dirty[id];$('status').textContent=navigator.onLine?'Saving…':'Offline. Keep this page open to save.';await col.doc(id).set(data[id])}$('status').textContent='Saved'}
+ catch{dirty[id]=1;$('status').textContent='Could not save your last change. Make another change to retry.'}
+ busy[id]=0}
+const setDay=(k,patch)=>save('d-'+k,{...dayDoc(k),...patch});
+const mark=(k,id,v)=>{const h={...dayDoc(k).h};if(v===undefined)delete h[id];else h[id]=v;setDay(k,{h})};
+const saveLists=l=>save('todo',{lists:l});
+const editList=(id,fn)=>saveLists(lists().map(l=>l.id===id?fn(l):l));
+function streak(id){const d=new Date(TODAY+'T12:00');if(dayDoc(TODAY).h[id]===undefined)d.setDate(d.getDate()-1);let n=0;while(dayDoc(iso(d)).h[id]===1){n++;d.setDate(d.getDate()-1)}return n}
+function toast(msg,undo){undoFn=undo;$('tmsg').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,6000)}
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn&&undoFn()};
+// two-tap confirm that survives re-rendering
+const confirmBtn=(key,label,run)=>el('button',{type:'button',id:'x-'+key,textContent:armed===key?'Tap again to delete':label,ariaLabel:'Delete',disabled:!ready,onclick:()=>{if(armed===key){armed='';run()}else{armed=key;render();setTimeout(()=>{if(armed===key){armed='';render()}},4000)}}});
+
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+function paint(c,top,fill){c.style.borderTop=hex(top)?'6px solid '+top:'';c.style.background=hex(fill)?`color-mix(in srgb,color-mix(in srgb,${fill} 22%,var(--card)) var(--alpha),transparent)`:''}
+function renderToday(){
+ const hs=habits(),d=dayDoc(sel);
+ $('day').value=sel;
+ $('habitsTitle').textContent=look().hName;paint($('habitsCard'),look().hColor,look().hFill);
+ const pn=hs.filter(h=>PR.includes(h.id));
+ $('prayers').textContent=pn.length?`Prayers ${pn.filter(h=>d.h[h.id]===1).length} / ${pn.length}`:'';
+ $('checks').replaceChildren(...hs.map(h=>{const v=d.h[h.id],s=streak(h.id);
+  const mk=(val,t,word)=>el('button',{type:'button',id:`m${val}-${h.id}`,className:'mk'+(v===val?' v'+val:''),textContent:t,ariaLabel:h.name+' '+word,ariaPressed:String(v===val),disabled:!ready,onclick:()=>mark(sel,h.id,v===val?undefined:val)});
+  return el('div',{className:'line'},el('div',{className:'grow'},el('div',{textContent:h.name}),el('div',{className:'small',textContent:s>1?`${s} days in a row`:''})),mk(1,'✓','done'),mk(0,'✗','missed'))}));
+ if(document.activeElement!==$('sleep'))$('sleep').value=d.sleep??'';
+ $('moods').replaceChildren(el('span',{textContent:'Mood'}),...MOODS.map((m,i)=>el('button',{type:'button',id:'mood'+i,textContent:m,className:d.mood===i+1?'on':'',disabled:!ready,onclick:()=>setDay(sel,{mood:d.mood===i+1?null:i+1})})));
+ $('lists').replaceChildren(...lists().map(l=>{
+  const c=el('section',{className:'card'});c.style.setProperty('--c',l.color);paint(c,l.color,l.fill);
+  c.append(el('div',{className:'row'},
+   el('input',{id:'ln-'+l.id,className:'title',value:l.name,maxLength:30,ariaLabel:'List name',disabled:!ready,onchange:e=>{const n=e.target.value.trim();if(n)editList(l.id,x=>({...x,name:n}))}}),
+   el('input',{id:'lc-'+l.id,type:'color',value:l.color,ariaLabel:'List color',disabled:!ready,onchange:e=>editList(l.id,x=>({...x,color:e.target.value}))}),
+   confirmBtn('l'+l.id,'✕',()=>saveLists(lists().filter(x=>x.id!==l.id)))));
+  if(!l.tasks.length)c.append(el('p',{textContent:'Nothing left here. Add a task below.'}));
+  l.tasks.forEach(t=>{const row=el('div',{className:'line task'});
+   row.append(el('button',{type:'button',id:'t-'+t.id,className:'tick',textContent:'✓',ariaLabel:'Done: '+t.text,disabled:!ready,onclick:e=>{e.target.disabled=true;row.classList.add('gone');
+     setTimeout(()=>{const i=(lists().find(x=>x.id===l.id)?.tasks||[]).findIndex(x=>x.id===t.id);if(i<0)return;
+      editList(l.id,x=>({...x,tasks:x.tasks.filter(y=>y.id!==t.id)}));
+      toast('Done: '+t.text,()=>editList(l.id,x=>{const a=x.tasks.filter(y=>y.id!==t.id);a.splice(i,0,t);return{...x,tasks:a}}))},400)}}),
+    el('span',{className:'grow',textContent:t.text,dir:'auto'}));
+   c.append(row)});
+  c.append(el('form',{className:'row',style:'margin-top:10px',onsubmit:e=>{e.preventDefault();const n=(drafts[l.id]||'').trim();if(!n||!ready)return;drafts[l.id]='';editList(l.id,x=>({...x,tasks:[...x.tasks,{id:uid(),text:n}]}))}},
+   el('input',{id:'new-'+l.id,className:'grow',maxLength:120,value:drafts[l.id]||'',placeholder:'Something to do',ariaLabel:'New task in '+l.name,dir:'auto',disabled:!ready,oninput:e=>drafts[l.id]=e.target.value}),
+   el('button',{textContent:'Add',disabled:!ready})));
+  return c}));
+}
+function chart(box,vals,max,ticks,label,color){
+ const W=760,H=190,L=70,n=vals.length,x=i=>L+i*(W-L-14)/(n-1),y=v=>H-26-v/max*(H-40);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${box} chart">`;
+ ticks.forEach(t=>s+=`<line x1="${L}" x2="${W-10}" y1="${y(t)}" y2="${y(t)}" style="stroke:var(--line)"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${label(t)}</text>`);
+ vals.forEach((v,i)=>{v=v==null?null:Number(v);if(i%2==0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${i+1}</text>`;
+  if(v==null)return;if(i&&vals[i-1]!=null)s+=`<line x1="${x(i-1)}" y1="${y(Number(vals[i-1]))}" x2="${x(i)}" y2="${y(v)}" style="stroke:var(--${color});stroke-width:2"/>`;
+  s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.5" style="fill:var(--${color})"/>`});
+ if(vals.every(v=>v==null))s+=`<text x="${(W+L)/2}" y="${H/2}" text-anchor="middle">Nothing logged this month yet</text>`;
+ $(box).innerHTML=s+'</svg>'}
+function renderProgress(){
+ const hs=habits(),[Y,M]=sel.split('-').map(Number),days=Array.from({length:new Date(Y,M,0).getDate()},(_,i)=>sel.slice(0,8)+pad(i+1));
+ $('month').textContent=new Date(sel+'T12:00').toLocaleDateString('en',{month:'long',year:'numeric'});
+ const box=$('grid').parentNode,sc=box.scrollLeft;
+ $('grid').replaceChildren(el('tr',{},el('th',{className:'name',textContent:'Habit'}),...days.map((k,i)=>el('th',{textContent:i+1,className:k===TODAY?'today':''}))),
+  ...hs.map(h=>el('tr',{},el('th',{className:'name',textContent:h.name}),...days.map((k,i)=>{const v=dayDoc(k).h[h.id];return el('td',{className:k===TODAY?'today':''},el('button',{type:'button',id:`g-${h.id}-${i}`,className:v===1?'v1':v===0?'v0':'',textContent:v===1?'✓':v===0?'✗':'',ariaLabel:`${h.name}, day ${i+1}`,disabled:!ready,onclick:()=>mark(k,h.id,v===1?0:v===0?undefined:1)}))}))));
+ box.scrollLeft=sc;
+ if(shown!==sel.slice(0,7)){shown=sel.slice(0,7);const t=$('grid').querySelector('th.today');box.scrollLeft=t?Math.max(0,t.offsetLeft-box.clientWidth+60):0}
+ $('bars').replaceChildren(...hs.map(h=>{const m=days.map(k=>dayDoc(k).h[h.id]).filter(v=>v===0||v===1),ok=m.filter(v=>v).length,p=m.length?Math.round(ok/m.length*100):0;
+  const f=el('div',{className:'fill'});f.style.width=p+'%';
+  return el('div',{className:'bar'},el('span',{textContent:h.name}),el('div',{className:'track'},f),el('span',{textContent:m.length?`${p}% (${ok}/${m.length})`:'—'}))}));
+ chart('cDone',days.map(k=>{const v=dayDoc(k).h;return hs.some(h=>v[h.id]!==undefined)?hs.filter(h=>v[h.id]===1).length/hs.length*100:null}),100,[0,25,50,75,100],t=>t+'%','pen');
+ chart('cSleep',days.map(k=>dayDoc(k).sleep??null),16,[0,4,8,12,16],t=>t+' h','blue');
+ chart('cMood',days.map(k=>dayDoc(k).mood?dayDoc(k).mood-1:null),4,[0,1,2,3,4],t=>MOODS[t],'red');
+}
+function bgValue(){const l=look(),p=data.photo?.url;
+ if(l.bg==='photo'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p||''))return`url("${p}") center/cover`;
+ if(l.bg==='color'&&/^#[0-9a-f]{6}$/i.test(l.color))return l.color;
+ return(BGS[l.bg]||BGS.aurora)[1]}
+function renderStyle(){
+ const l=look();
+ const sw=(key,name,bg)=>{const b=el('button',{type:'button',id:'bg-'+key,className:'sw'+(l.bg===key?' sel':''),ariaPressed:String(l.bg===key),disabled:!ready,onclick:()=>save('look',{...look(),bg:key})},el('span',{textContent:name}));b.style.background=bg;return b};
+ $('swatches').replaceChildren(...Object.entries(BGS).map(([k,[n,b]])=>sw(k,n,b)),...(data.photo?.url?[sw('photo','My photo',`url("${data.photo.url}") center/cover`)]:[]));
+ $('bgColor').value=l.color;$('alpha').value=l.glass;$('radius').value=l.radius;$('hName').value=l.hName;
+ const board=(key,name,top,fill,set)=>{
+  const pick=(k,label,val)=>el('label',{className:'row small'},label,el('input',{type:'color',id:k+'-'+key,value:val,disabled:!ready,ariaLabel:name+' '+label,onchange:e=>set({[k]:e.target.value})}));
+  return el('div',{className:'line row'},el('span',{className:'grow',textContent:name}),pick('top','Top',top),pick('fill','Fill',hex(fill)?fill:'#ffffff'),el('button',{type:'button',id:'nf-'+key,textContent:'No fill',disabled:!ready||!fill,onclick:()=>set({fill:''})}))};
+ $('boards').replaceChildren(
+  board('habits',l.hName,l.hColor,l.hFill,p=>save('look',{...look(),...('top' in p?{hColor:p.top}:{hFill:p.fill})})),
+  ...lists().map(x=>board(x.id,x.name,x.color,x.fill,p=>editList(x.id,y=>({...y,...('top' in p?{color:p.top}:{fill:p.fill})})))));
+ const hs=habits(),move=(i,d)=>{const a=[...habits()];[a[i],a[i+d]]=[a[i+d],a[i]];save('habits',{list:a})};
+ $('edit').replaceChildren(...hs.map((h,i)=>el('div',{className:'line'},
+  el('input',{id:'n-'+h.id,className:'grow',value:h.name,maxLength:40,ariaLabel:'Habit name',disabled:!ready,onchange:e=>{const n=e.target.value.trim();if(n)save('habits',{list:habits().map(x=>x.id===h.id?{...x,name:n}:x)})}}),
+  el('button',{type:'button',id:'up-'+h.id,textContent:'↑',ariaLabel:'Move up',disabled:!ready||!i,onclick:()=>move(i,-1)}),
+  confirmBtn('h'+h.id,'✕',()=>save('habits',{list:habits().filter(x=>x.id!==h.id)})))));
+}
+function render(){
+ // keep focus and cursor across redraws
+ const a=document.activeElement,id=a?.id,pos=a?.selectionStart;
+ $('bg').style.background=bgValue();
+ document.documentElement.style.setProperty('--alpha',Math.min(95,Math.max(35,+look().glass||55))+'%');
+ document.documentElement.style.setProperty('--radius',Math.min(28,Math.max(0,Number(look().radius)))+'px');
+ $('gear').textContent=view==='Style'?'← Back':'⚙ Customize';
+ const hs=habits(),done=hs.filter(h=>dayDoc(TODAY).h[h.id]===1).length,p=hs.length?Math.round(done/hs.length*100):0,left=lists().reduce((n,l)=>n+l.tasks.length,0);
+ $('ring').style.setProperty('--p',p+'%');$('pct').textContent=p+'%';
+ $('date').textContent=`${new Date(TODAY+'T12:00').toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'})} · ${done}/${hs.length} habits · ${left} to do`;
+ document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.v===view?'on':'');
+ ['Today','Progress','Style'].forEach(v=>$('v'+v).hidden=v!==view);
+ ['sleep','day','newh','newList','photo','bgColor','alpha','radius','hName'].forEach(i=>$(i).disabled=!ready);
+ ({Today:renderToday,Progress:renderProgress,Style:renderStyle})[view]();
+ if(id&&$(id)&&document.activeElement!==$(id)){$(id).focus({preventScroll:true});if(pos!=null)try{$(id).setSelectionRange(pos,pos)}catch{}}
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.id==='gear'&&view==='Style'?'Today':b.dataset.v;shown='';render()});
+$('radius').onchange=e=>save('look',{...look(),radius:+e.target.value});
+$('hName').onchange=e=>{const n=e.target.value.trim();if(n)save('look',{...look(),hName:n})};
+$('day').onchange=e=>{if(e.target.value){sel=e.target.value;render()}};
+$('goToday').onclick=()=>{sel=TODAY;render()};
+$('sleep').onchange=e=>{const v=e.target.value;setDay(sel,{sleep:v===''?null:Math.min(16,Math.max(0,+v))})};
+const shift=n=>{const[y,m]=sel.split('-').map(Number),d=iso(new Date(y,m-1+n,1));sel=d.slice(0,7)===TODAY.slice(0,7)?TODAY:d;render()};
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+$('add').onsubmit=e=>{e.preventDefault();const n=$('newh').value.trim();if(!n||!ready)return;$('newh').value='';save('habits',{list:[...habits(),{id:'u'+uid(),name:n}]})};
+$('addList').onsubmit=e=>{e.preventDefault();const n=$('newList').value.trim();if(!n||!ready)return;$('newList').value='';saveLists([...lists(),{id:uid(),name:n,color:$('newColor').value,tasks:[]}])};
+$('bgColor').onchange=e=>save('look',{...look(),bg:'color',color:e.target.value});
+$('alpha').onchange=e=>save('look',{...look(),glass:+e.target.value});
+$('photo').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{const img=await createImageBitmap(f);let side=1600,q=.8,url;
+  do{const s=Math.min(1,side/Math.max(img.width,img.height)),c=el('canvas',{width:Math.round(img.width*s),height:Math.round(img.height*s)});c.getContext('2d').drawImage(img,0,0,c.width,c.height);url=c.toDataURL('image/jpeg',q);side*=.85;q=Math.max(.5,q-.05)}while(url.length>180000&&side>300);
+  save('photo',{url});save('look',{...look(),bg:'photo'});
+ }catch{$('status').textContent='That file could not be opened. Try a JPG or PNG photo.'}
+ e.target.value=''};
+document.addEventListener('visibilitychange',()=>{const n=iso(new Date());if(n!==TODAY){if(sel===TODAY)sel=n;TODAY=n;render()}});
+const say=t=>$('msg').textContent=t;
+const ERR={'auth/invalid-credential':'Wrong email or password.','auth/email-already-in-use':'This email already has an account. Tap Sign in.','auth/weak-password':'Use a password with 6 characters or more.','auth/invalid-email':'Check the email address.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-allowed':'Turn on Email/Password in Firebase Authentication.'};
+const fail=e=>say(ERR[e.code]||'Something went wrong ('+(e.code||e.message)+').');
+function start(){
+ const cfg=window.FIREBASE_CONFIG;
+ if(!window.firebase)return say('Could not load Firebase. Check your internet and reload.');
+ if(!cfg||!cfg.apiKey||cfg.apiKey.startsWith('PASTE'))return say('Setup is not finished: paste your Firebase settings into config.js.');
+ firebase.initializeApp(cfg);
+ const auth=firebase.auth(),store=firebase.firestore();
+ const creds=()=>[$('email').value.trim(),$('pass').value];
+ $('loginForm').onsubmit=e=>{e.preventDefault();say('Signing in…');auth.signInWithEmailAndPassword(...creds()).catch(fail)};
+ $('signup').onclick=()=>{if(!$('loginForm').reportValidity())return;say('Creating your account…');auth.createUserWithEmailAndPassword(...creds()).catch(fail)};
+ $('reset').onclick=()=>{if(!$('email').reportValidity())return;auth.sendPasswordResetEmail($('email').value.trim()).then(()=>say('If this email has an account, a reset link is on its way.')).catch(fail)};
+ $('out').onclick=()=>auth.signOut();
+ let uidNow=null;
+ auth.onAuthStateChanged(user=>{
+  // reload on sign out so nothing from one account stays on screen for the next
+  if(!user){if(uidNow)location.reload();return}
+  if(uidNow)return;uidNow=user.uid;
+  $('auth').hidden=true;$('app').hidden=false;render();
+  col=store.collection('users').doc(user.uid).collection('data');
+  col.onSnapshot({includeMetadataChanges:true},s=>{if(!ready&&s.metadata.fromCache)return;const next={};s.docs.forEach(d=>next[d.id]=d.data());
+   for(const k in data)if(dirty[k]||busy[k])next[k]=data[k];data=next;if(!ready){ready=true;$('status').textContent='Signed in as '+user.email}render()},
+   ()=>{ready=false;$('status').textContent='Cannot load your data. Check the Firestore rules.';render()});
+ });
+}
+render();start();
+</script>
+</body></html>
