@@ -196,6 +196,22 @@ nav button[aria-current=page] .gl.gl{border-color:var(--gink)}
 .task.glass .mini,.water.glass .mini{color:var(--gink);background:var(--gbg)}
 .task.glass .mini.on{background:var(--gink);color:var(--bg)}
 .box[style]{background:linear-gradient(160deg,color-mix(in srgb,var(--card) 80%,transparent),color-mix(in srgb,var(--card) 52%,transparent))!important}
+
+/* full width, small side bar that grows when you come near */
+#wrap{max-width:none}
+body #wrap{padding-inline-start:48px}
+#bar{justify-content:flex-end}
+body nav,body nav.open{width:44px;padding-block:8px;padding-inline:3px;padding-inline-start:calc(3px + env(safe-area-inset-left,0px));gap:6px;transition:width .2s ease}
+body nav button{display:flex;align-items:center;justify-content:center;gap:10px;padding:3px;font-size:0;white-space:nowrap;overflow:hidden;flex:none}
+body nav button .gl{width:30px;height:30px;border-radius:10px;margin:0}
+body nav button .gl svg{width:17px;height:17px}
+body nav.open{width:168px;box-shadow:0 0 30px rgba(0,0,0,.18)}
+body nav.open button{justify-content:flex-start;padding:7px;font-size:.9rem}
+body nav.open button .gl{width:40px;height:40px;border-radius:14px}
+body nav.open button .gl svg{width:23px;height:23px}
+.auth{max-width:380px;margin:12vh auto;display:flex;flex-direction:column;gap:10px}
+.auth input{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%}
+body.signedout nav,body.signedout #bar{display:none}
 </style>
 </head>
 <body>
@@ -204,6 +220,10 @@ nav button[aria-current=page] .gl.gl{border-color:var(--gink)}
 <div id="spot" aria-hidden="true"></div>
 <dialog id="dlg"></dialog>
 <input type="file" id="file" accept="image/*" hidden>
+<!-- ACCOUNTS: paste your Firebase web config between the braces below. Leave null to save in the browser only. -->
+<script>
+window.FIREBASE_CONFIG = null;
+</script>
 <script>
 const L={brand:["My 2027","٢٠٢٧ بتاعتي"],habits:["Habits","العادات"],money:["Money","الفلوس"],tasks:["Tasks","المهام"],memories:["Memories","الذكريات"],settings:["Settings","الإعدادات"],
 morning:["Good morning","صباح الخير"],afternoon:["Good afternoon","مساء الخير"],evening:["Good evening","مساء الخير"],done:["done","تم"],today:["Today","النهارده"],toGo:["days until 2027","يوم على ٢٠٢٧"],dayOf:["Day of 2027","يوم من ٢٠٢٧"],
@@ -230,7 +250,7 @@ const KINDS=["core","days","tx","tasks","photos"],DEF_HABITS=[["wake","⏰"],["s
 const PR=[["fajr","#27305e","#b5708a"],["dhuhr","#1f78c1","#63b6dd"],["asr","#a86a1c","#d99a3c"],["maghrib","#6a2f6e","#d9684a"],["isha","#0d1330","#34406f"]];
 const ACC={teal:["#2f7d6d","#6fcfb8"],blue:["#2b63c4","#8db4ff"],rose:["#b03a66","#ff9cc0"],violet:["#6a48b8","#bfa6ff"],amber:["#96600a","#f2bd58"]};
 const data=Object.fromEntries(KINDS.map(k=>[k,{}])),pend={},refs={},ready={},hostTheme=document.documentElement.dataset.theme;
-let db=null,assets=null,mode="loading",slow=false,page="habits",day=ymd(new Date()),arr=false,filter="open",dragging=false,month=ymd(new Date()).slice(0,7),sel=ymd(new Date()),fresh=true;
+let cloud=null,authing=false,db=null,assets=null,mode="loading",slow=false,page="habits",day=ymd(new Date()),arr=false,filter="open",dragging=false,month=ymd(new Date()).slice(0,7),sel=ymd(new Date()),fresh=true;
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const S=()=>Object.assign({theme:"auto",lang:"en",name:"Omar",water:12,cur:"EGP",accent:"teal",yearGoal:50000},data.core.settings);
@@ -260,7 +280,53 @@ async function flush(kind,id,key){
 }
 const setS=o=>put("core","settings",{...S(),...o});
 
+const SDK="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=no;document.head.append(e)});
+function listen(me){
+  const timer=setTimeout(()=>{slow=true;render()},10000);
+  KINDS.forEach(k=>{refs[k]=db.collection("data/users/"+me+"/"+k+"/items");
+    refs[k].onSnapshot(snap=>{
+      const next={};snap.docs.forEach(x=>next[x.id]=x.data());
+      for(const key in pend){const [pk,id]=key.split("/");if(pk===k){pend[key].val===null?delete next[id]:next[id]=pend[key].val}}
+      data[k]=next;if(!snap.metadata.fromCache)ready[k]=true;
+      if(canWrite()){clearTimeout(timer);slow=false}
+      render();
+    },()=>{slow=true;clearTimeout(timer);render()});
+  });
+}
+function authScreen(){
+  authing=true;document.body.classList.add("signedout");
+  $("#app").innerHTML=`<form class="box auth" id="auth"><h1>Welcome</h1><p class="mut">Sign in to see your own dashboard.</p>
+  <button type="button" class="btn" id="goog"><b>G</b>&nbsp; Continue with Google</button><p class="mut small" style="text-align:center;margin:0">or use email</p>
+  <label for="em">Email</label><input id="em" type="email" autocomplete="email" required>
+  <label for="pw">Password (6 characters or more)</label><input id="pw" type="password" autocomplete="current-password" minlength="6" required>
+  <button class="btn pri" value="in">Sign in</button><button class="btn" value="up">Create account</button><button type="button" class="mini" id="forgot">Forgot password</button><p id="msg" role="alert"></p></form>`;
+  const say=m=>$("#msg").textContent=m;
+  $("#auth").onsubmit=async e=>{e.preventDefault();say("Please wait…");const a=cloud.auth(),em=$("#em").value,pw=$("#pw").value;
+    try{e.submitter?.value==="up"?await a.createUserWithEmailAndPassword(em,pw):await a.signInWithEmailAndPassword(em,pw)}catch(x){say(x.message.replace("Firebase: ",""))}};
+  $("#goog").onclick=async()=>{
+    if(!cloud?.auth){say("Still loading, try again.");return}
+    try{await cloud.auth().signInWithPopup(new cloud.auth.GoogleAuthProvider())}
+    catch(x){say(x.code==="auth/unauthorized-domain"?"Add this website's address to Authorized domains in Firebase.":x.code==="auth/operation-not-allowed"?"Turn on Google sign-in in Firebase.":x.message.replace("Firebase: ",""))}
+  };
+  $("#forgot").onclick=async()=>{try{await cloud.auth().sendPasswordResetEmail($("#em").value);say("Check your email.")}catch(x){say("Type your email first.")}};
+}
+async function startCloud(){
+  authScreen();
+  try{for(const n of ["app","auth","firestore"])if(!window.firebase?.[n==="app"?"initializeApp":n])await loadScript(SDK+n+"-compat.js")}
+  catch(e){$("#msg").textContent="Couldn't load sign-in. Check your connection and reload.";return}
+  cloud=window.firebase;cloud.initializeApp(window.FIREBASE_CONFIG);
+  const fs=cloud.firestore();fs.settings({ignoreUndefinedProperties:true});
+  db={collection:path=>{const a=path.split("/"),ref=fs.collection("users/"+a[2]+"/"+a[3]);return {doc:id=>ref.doc(id),onSnapshot:(n,e)=>ref.onSnapshot({includeMetadataChanges:true},n,e)}}};
+  let current=null;
+  cloud.auth().onAuthStateChanged(u=>{
+    if(current){if(!u||u.uid!==current)location.reload();return}
+    if(!u)return;
+    current=u.uid;authing=false;mode="db";document.body.classList.remove("signedout");listen(current);render();
+  });
+}
 async function start(){
+  if(window.FIREBASE_CONFIG&&!window.claude)return startCloud();
   render();
   try{
     const [d,u,a]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
@@ -417,7 +483,7 @@ function tasksPage(){
 }
 
 /* photo board */
-const canPhoto=()=>assets||mode==="local";
+const canPhoto=()=>assets||mode==="local"||!!cloud;
 const src=p=>p.asset?"/_blob/"+p.asset:p.data;
 function memoriesPage(){
   const ps=list("photos","ph"),h=Math.max(520,...ps.map(p=>p.y+280));
@@ -428,14 +494,14 @@ function memoriesPage(){
 /* render */
 const isDark=()=>{const a=document.documentElement.dataset.theme;return a?a==="dark":matchMedia("(prefers-color-scheme: dark)").matches};
 function render(){
-  if(dragging)return;
+  if(dragging||authing)return;
   const s=S(),r=document.documentElement;
   if(s.theme!=="auto")r.dataset.theme=s.theme;else if(hostTheme)r.dataset.theme=hostTheme;else delete r.dataset.theme;
   r.lang=s.lang;r.dir=s.lang==="ar"?"rtl":"ltr";
   r.style.setProperty("--acc",(ACC[s.accent]||ACC.teal)[isDark()?1:0]);
   const note=mode==="local"?t("local"):slow?t("slow"):mode==="loading"||!canWrite()?t("loading"):"";
   const sx=$("#tbl")?.scrollLeft,app=$("#app");
-  $("#bar").innerHTML=`<span class="serif brand">${t("brand")}</span><div class="acts"><button class="btn pri" data-a="addnew">${icon("add")} ${t("addNew")}</button><button class="btn ${arr?"pri":""}" data-a="arr" aria-label="${t("customize")}">${icon("custom")}<span class="lbl"> ${t(arr?"doneC":"customize")}</span></button><button class="btn" data-a="settings" aria-label="${t("settings")}">${icon("gear")}<span class="lbl"> ${t("settings")}</span></button></div>`;
+  $("#bar").innerHTML=`<div class="acts"><button class="btn pri" data-a="addnew">${icon("add")} ${t("addNew")}</button><button class="btn ${arr?"pri":""}" data-a="arr" aria-label="${t("customize")}">${icon("custom")}<span class="lbl"> ${t(arr?"doneC":"customize")}</span></button><button class="btn" data-a="settings" aria-label="${t("settings")}">${icon("gear")}<span class="lbl"> ${t("settings")}</span></button></div>`;
   app.className=arr?"arr":"";
   app.innerHTML=(note?`<div class="banner" role="status">${note}</div>`:"")+(arr?`<div class="banner">${t("customHint")}<div class="seg" style="margin-top:8px"><button class="mini" data-a="look">${t("accent")} / ${t("shape")}</button><button class="mini" data-a="reset">${t("reset")}</button></div></div>`:"")+({habits:habitsPage,list:listPage,calendar:calendarPage,progress:progressPage,money:moneyPage,tasks:tasksPage,memories:memoriesPage})[page]();
   if(sx!=null&&$("#tbl"))$("#tbl").scrollLeft=sx;
@@ -489,7 +555,7 @@ function form(title,fields,onSave,onDel){
 const colors=()=>[1,2,3,4,5,6,7].map(n=>[n,n]);
 function settings(){
   const s={shape:"square",...S()},swatches=()=>`<div class="sw">${Object.keys(ACC).map(k=>`<button class="${s.accent===k?"on":""}" data-k="accent" data-v="${k}" style="background:${ACC[k][0]}" aria-label="${k}"></button>`).join("")}</div>`,seg=(k,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button class="mini ${s[k]===v?"on":""}" data-k="${k}" data-v="${v}">${n}</button>`).join("")}</div>`;
-  dlg.innerHTML=`<h2>${t("settings")}</h2><label>${t("theme")}</label>${seg("theme",[["auto",t("auto")],["light",t("light")],["dark",t("dark")]])}<label>${t("language")}</label>${seg("lang",[["en","English"],["ar","العربية"]])}
+  dlg.innerHTML=`<h2>${t("settings")}</h2>${cloud?`<div class="row"><div>${esc(cloud.auth().currentUser?.email)}</div><button class="mini" id="so">Sign out</button></div>`:""}<label>${t("theme")}</label>${seg("theme",[["auto",t("auto")],["light",t("light")],["dark",t("dark")]])}<label>${t("language")}</label>${seg("lang",[["en","English"],["ar","العربية"]])}
   <h2 style="margin-top:20px">${t("customize")}</h2><label for="sn">${t("yourName")}</label><input id="sn" maxlength="40" value="${esc(s.name)}"><label for="sw">${t("goalCups")}</label><input id="sw" type="number" min="1" max="30" value="${+s.water}"><label for="sc">${t("currency")}</label><input id="sc" maxlength="8" value="${esc(s.cur)}">
   <label>${t("accent")}</label>${swatches()}<label>${t("shape")}</label>${seg("shape",[["square",t("squares")],["circle",t("circles")]])}
   ${mode==="local"&&!window.claude?`<label>${t("backup")}</label><div class="seg"><button class="mini" id="se">${t("exportB")}</button><button class="mini" id="si">${t("importB")}</button></div><input type="file" id="sf" accept=".json" hidden>`:""}
@@ -505,6 +571,7 @@ function settings(){
   on("#sp",()=>pick(async f=>{const up=await upload(f);setS({pic:up.asset})}));
   on("#sd",()=>setS({pic:""}));on("#sh",()=>habitForm());on("#sx",()=>dlg.close());
   on("#sm",()=>{dlg.close();arr=true;render()});
+  on("#so",()=>cloud.auth().signOut());
   on("#se",()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));a.download="my-2027-backup.json";a.click()});
   on("#si",()=>dlg.querySelector("#sf").click());
   const sf=dlg.querySelector("#sf");if(sf)sf.onchange=async()=>{try{const o=JSON.parse(await sf.files[0].text());if(!KINDS.every(k=>o[k]&&typeof o[k]==="object"))throw 0;Object.assign(data,o);localStorage.setItem("my2027",JSON.stringify(data));dlg.close();render()}catch(e){toast(t("fail"))}};
@@ -606,6 +673,18 @@ document.addEventListener("pointerdown",e=>{
       if(grid.dataset.sort==="habit")put("core","habits",{list:ids.map(i=>habits().find(h=>h.id===i)).filter(Boolean)});
       else{const slots=ids.map(i=>data.tasks[i].order).sort((a,b)=>a-b);ids.forEach((i,n)=>{if(data.tasks[i].order!==slots[n])put("tasks",i,{...data.tasks[i],order:slots[n]})})}});
 });
+/* side bar grows when the pointer is near it */
+let navTimer;
+function nearNav(e){
+  const nav=$("#nav"),rtl=document.documentElement.dir==="rtl",x=rtl?innerWidth-e.clientX:e.clientX;
+  const open=x<(nav.classList.contains("open")?190:90);
+  nav.classList.toggle("open",open);clearTimeout(navTimer);
+  if(open&&e.pointerType!=="mouse")navTimer=setTimeout(()=>nav.classList.remove("open"),2500);
+}
+addEventListener("pointermove",e=>{if(e.pointerType==="mouse")nearNav(e)});
+addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"&&(e.target.closest("#nav")||$("#nav").classList.contains("open")))nearNav(e)});
+$("#nav").addEventListener("focusin",e=>{if(e.target.matches(":focus-visible"))$("#nav").classList.add("open")});
+$("#nav").addEventListener("focusout",()=>$("#nav").classList.remove("open"));
 const fromHash=()=>{const h=location.hash.slice(1);if(PAGES.some(p=>p[0]===h)&&h!==page){page=h;fresh=true}};
 addEventListener("hashchange",()=>{fromHash();render()});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
