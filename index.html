@@ -481,10 +481,12 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 .tumbler .shine{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.55;fill:none}
 .tumbler .wave{fill:#4aa3ff;stroke:none;animation:wave 2.4s linear infinite}
 .tumbler .level.moving{animation:fill .9s cubic-bezier(.37,0,.18,1) both}
-.tumbler .stream{fill:#6cb8ff;stroke:none;opacity:0;animation:stream .9s linear both}
+.tumbler .drip{fill:#4aa3ff;stroke:none;opacity:0;animation:drip .5s cubic-bezier(.5,0,1,1) both}
+.tumbler .ripple{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:ripple .8s ease-out both}
 @keyframes fill{from{transform:translateY(var(--from))}to{transform:translateY(var(--to))}}
 @keyframes wave{to{transform:translateX(-40px)}}
-@keyframes stream{10%,65%{opacity:.85}100%{opacity:0}}
+@keyframes drip{from{transform:translateY(0);opacity:1}99%{opacity:1}to{transform:translateY(var(--hit));opacity:0}}
+@keyframes ripple{from{transform:scale(.2);opacity:.9}to{transform:scale(1.5);opacity:0}}
 </style>
 
 
@@ -1010,9 +1012,9 @@ function tumbler(w,goal,key){
   const y=104-92*Math.min(1,w/goal),now=Date.now();
   if(!pour||pour.key!==key)pour={key,from:y,to:y,at:0};
   else if(pour.to!==y)pour={key,from:pour.to,to:y,at:now};
-  const age=now-pour.at,on=age<900,shape="M9 8H71L63 101Q62.5 106 57 106H23Q17.5 106 17 101Z";
+  const age=now-pour.at,on=age<1500,up=pour.to<pour.from,wait=up?450:0,shape="M9 8H71L63 101Q62.5 106 57 106H23Q17.5 106 17 101Z";
   const wave="M-40 0q10-5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V112H-40Z";
-  return `<button class="tumbler" data-a="cup" data-v="1" data-id="water" aria-label="${t("water")} +1"><svg viewBox="0 0 80 112" aria-hidden="true"><clipPath id="cupin"><path d="${shape}"/></clipPath><path class="shell" d="${shape}"/><g clip-path="url(#cupin)">${on&&pour.to<pour.from?`<rect class="stream" x="37" y="0" width="6" height="108" rx="3" style="animation-delay:-${age}ms"/>`:""}<g class="level${on?" moving":""}" style="--from:${pour.from}px;--to:${pour.to}px;transform:translateY(${pour.to}px);animation-delay:-${age}ms"><path class="wave" d="${wave}"/></g></g><path class="rim" d="${shape}"/><path class="shine" d="M19 18L25 92"/></svg></button>`;
+  return `<button class="tumbler" data-a="cup" data-v="1" data-id="water" aria-label="${t("water")} +1"><svg viewBox="0 0 80 112" aria-hidden="true"><clipPath id="cupin"><path d="${shape}"/></clipPath><path class="shell" d="${shape}"/><g clip-path="url(#cupin)"><g class="level${on?" moving":""}" style="--from:${pour.from}px;--to:${pour.to}px;transform:translateY(${pour.to}px);animation-delay:${wait-age}ms"><path class="wave" d="${wave}"/></g>${on&&up?[0,170,340].map((d,i)=>`<path class="drip" d="M${[40,36,44][i]} -7c3 5 5 7.500 5 10a5 5 0 0 1-10 0c0-2.500 2-5 5-10Z" style="--hit:${pour.to}px;animation-delay:${d-age}ms"/>`).join("")+`<ellipse class="ripple" cx="40" cy="${pour.to}" rx="18" ry="4" style="animation-delay:${wait-age}ms"/>`:""}</g><path class="rim" d="${shape}"/><path class="shine" d="M19 18L25 92"/></svg></button>`;
 }
 let lastPage=null;
 function rise(){
