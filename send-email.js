@@ -48,7 +48,7 @@ function email(data, month) {
 <h3>Habits (${r.tracked} days tracked)</h3>${r.tracked ? table(all.map(([id, n]) => row(n, `${pct(r.habit(id), r.tracked)}% (${r.habit(id)}/${r.tracked})`)).join("")) : "<p>No habits tracked this month.</p>"}
 <p><a href="${SITE}">Open your dashboard</a></p>
 <p style="font-size:12px;color:#777">To stop these emails, open Settings on your dashboard and turn off "Monthly progress email".</p></div>`;
-  return {subject: `Your progress for ${title}`, html};
+  return {subject: `Masar: your progress for ${title}`, html};
 }
 
 async function main() {
@@ -74,7 +74,7 @@ async function main() {
         }
         const m = data.core.settings?.mail === "off" ? null : email(data, month);
         if (!m) { skipped++; continue; }
-        await mail.sendMail({from: `"My 2027" <${GMAIL_USER}>`, to: u.email, ...m});
+        await mail.sendMail({from: `"Masar" <${GMAIL_USER}>`, to: u.email, ...m});
         sent++;
       } catch (e) {
         failed++;
