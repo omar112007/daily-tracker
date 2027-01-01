@@ -2,7 +2,7 @@
 const admin = require("firebase-admin");
 const nodemailer = require("nodemailer");
 
-const SITE = "https://omar112007.github.io/daily-tracker/";
+const SITE = "https://omar112007.github.io/masar/";
 const NAMES = {fajr:"Fajr",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha",water:"Water",wake:"Wake up at 6 AM",study:"Study 2+ hours",eat:"Eat healthy",screen:"Screen time under 3 hours",clean:"Clean the room",prep:"Prepare for tomorrow",coffee:"Only one cup of coffee"};
 
 /* month report: the same numbers go in the monthly email */
