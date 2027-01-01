@@ -474,6 +474,17 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 @media(max-width:699px){.phead,.pall,.pgrid{column-gap:4px}.cal{gap:4px}.cal button{border-radius:14px;min-height:46px}}
 #app.sliding{will-change:translate,opacity}
 #app.sliding *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tumbler{flex:none;background:none;border:0;padding:0;cursor:pointer;width:104px}
+.tumbler svg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 14px rgba(60,140,230,.28))}
+.tumbler .shell{fill:rgba(255,255,255,.18);stroke:none}
+.tumbler .rim{fill:none;stroke:#3d8fe0;stroke-width:3;stroke-linejoin:round}
+.tumbler .shine{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.55;fill:none}
+.tumbler .wave{fill:#4aa3ff;stroke:none;animation:wave 2.4s linear infinite}
+.tumbler .level.moving{animation:fill .9s cubic-bezier(.37,0,.18,1) both}
+.tumbler .stream{fill:#6cb8ff;stroke:none;opacity:0;animation:stream .9s linear both}
+@keyframes fill{from{transform:translateY(var(--from))}to{transform:translateY(var(--to))}}
+@keyframes wave{to{transform:translateX(-40px)}}
+@keyframes stream{10%,65%{opacity:.85}100%{opacity:0}}
 </style>
 
 
@@ -503,7 +514,7 @@ window.FIREBASE_CONFIG = {
 const L={brand:["Masar","مسار"],habits:["Habits","العادات"],money:["Money","الفلوس"],tasks:["Tasks","المهام"],memories:["Memories","الذكريات"],settings:["Settings","الإعدادات"],
 morning:["Good morning","صباح الخير"],afternoon:["Good afternoon","مساء الخير"],evening:["Good evening","مساء الخير"],done:["done","تم"],today:["Today","النهارده"],toGo:["days until 2027","يوم على ٢٠٢٧"],dayOf:["Day of 2027","يوم من ٢٠٢٧"],
 prayers:["Prayers","الصلوات"],fajr:["Fajr","الفجر"],dhuhr:["Dhuhr","الظهر"],asr:["Asr","العصر"],maghrib:["Maghrib","المغرب"],isha:["Isha","العشاء"],
-water:["Water","المية"],tapCup:["Tap the drop for each cup you drink","دوس على النقطة مع كل كوباية"],undo:["Remove one cup","شيل كوباية"],cups:["cups","كوباية"],
+water:["Water","المية"],tapCup:["Tap the cup each time you drink one","دوس على الكوباية كل ما تشرب"],undo:["Remove one cup","شيل كوباية"],cups:["cups","كوباية"],
 daily:["Daily habits","عادات اليوم"],arrange:["Move cards","حرّك الكروت"],finish:["Finish moving","خلصت"],add:["Add","إضافة"],notYet:["Not yet","لسه"],
 h_wake:["Wake up at 6 AM","الصحيان ٦ الصبح"],h_study:["Study 2+ hours","مذاكرة ساعتين أو أكتر"],h_eat:["Eat healthy","أكل صحي"],h_screen:["Screen time under 3 hours","الشاشة أقل من ٣ ساعات"],h_clean:["Clean the room","ترتيب الأوضة"],h_prep:["Prepare for tomorrow","التجهيز لبكرة"],h_coffee:["Only one cup of coffee","كوباية قهوة واحدة بس"],
 picture:["Change picture","غيّر الصورة"],s_lake:["Lake","البحيرة"],s_mountains:["Mountains","الجبال"],s_desert:["Desert","الصحرا"],s_city:["City night","المدينة بالليل"],s_space:["Space","الفضا"],s_blossom:["Blossom","الربيع"],avgDone:["average done","متوسط الإنجاز"],daysTracked:["days tracked","يوم متسجل"],report:["My month report","تقرير الشهر"],savedMonth:["Saved this month","حوشت الشهر ده"],haveNow:["Money I have","الفلوس اللي معايا"],closer:["Closer to your goals","قربت من أهدافك قد إيه"],thisMonth:["This month","الشهر ده"],left:["Left","فاضل"],best:["Strongest habit","أقوى عادة"],weak:["Needs work","محتاجة شغل"],inGoals:["Saved for goals","متحوش للأهداف"],monthMail:["Monthly progress email","إيميل التقدم الشهري"],on:["On","شغال"],off:["Off","مقفول"],mailNote:["Sent to your account email on the 1st of each month.","بيتبعت على إيميل حسابك أول كل شهر."],planner:["Planner","المخطط"],quickPh:["Type it like you say it: dentist tue 4pm","اكتبها زي ما بتقولها: دكتور التلات 4م"],allDay:["All day","طول اليوم"],planHint:["Drag a plan to move it, pull its bottom edge to change how long it is, or tap an empty hour to add one.","اسحب الخطة عشان تنقلها، وشد طرفها اللي تحت عشان تغيّر مدتها، أو دوس على ساعة فاضية عشان تضيف."],k_work:["Work","شغل"],k_family:["Family","العيلة"],k_health:["Health","صحة"],k_friends:["Friends","أصحاب"],k_study:["Study","مذاكرة"],group:["Group","المجموعة"],howLong:["How long","المدة"],repeats:["Repeat","التكرار"],never:["Never","مرة واحدة"],daily_r:["Every day","كل يوم"],weekly_r:["Every week","كل أسبوع"],cheer1:["Nice one! 🌱","عاش! 🌱"],cheer2:["Keep going 💪","كمّل 💪"],cheer3:["Your flower bloomed 🌸","وردتك فتحت 🌸"],allDone:["Everything done today! 🎉","خلصت كل حاجة النهارده! 🎉"],prayed:["May it be accepted 🤲","تقبّل الله 🤲"],
@@ -679,8 +690,8 @@ function habitsPage(){
   <div class="chips"><span class="chip">${icon("check")} ${n} / ${ids.length} ${t("done")}</span><span class="chip">${icon("fire")} ${best}</span>${count?`<span class="chip">${icon("clock")} ${count}</span>`:""}</div></div></section>
   <div class="days"><button class="btn" data-a="day" data-v="-1" aria-label="previous day">${s.lang==="ar"?"→":"←"}</button><button class="btn" data-a="day" data-v="0">${t("today")}</button><button class="btn" data-a="day" data-v="1" aria-label="next day">${s.lang==="ar"?"←":"→"}</button></div>`],
   ["prayers",12,box(t("prayers"),`<div class="prayers">${PR.map(([id,a,b])=>`<button class="pray tilt glass ${isDone(day,id)?"on":""}" style="background:linear-gradient(160deg,${a},${b})" data-a="tick" data-id="${id}" aria-pressed="${isDone(day,id)}"><span><b>${t(id)}</b><br><span class="small">${icon("fire")} ${streak(id)}</span></span><span class="tick">${isDone(day,id)?icon("check"):""}</span></button>`).join("")}</div>`)],
-  ["water",6,`<div class="water glass" data-g="2"><button class="drop gl" data-g="2" data-a="cup" data-v="1" data-id="water" aria-label="+1"><i style="height:${Math.min(100,w/s.water*100)}%"></i><span>${icon("drop")}</span></button>
-  <div style="flex:1;min-width:120px"><h2>${t("water")}</h2><div class="big">${w} / ${s.water}</div><div class="cups">${Array.from({length:s.water},(_,i)=>`<span class="cup ${i<w?"on":""}"></span>`).join("")}</div><div class="small">${t("tapCup")} · ${icon("fire")} ${streak("water")}</div><button class="mini" data-a="cup" data-v="-1">${t("undo")}</button></div></div>`],
+  ["water",6,`<div class="water glass" data-g="2">${tumbler(w,+s.water,day)}
+  <div style="flex:1;min-width:120px"><h2>${t("water")}</h2><div class="big">${w} / ${s.water}</div><div class="small">${t("tapCup")} · ${icon("fire")} ${streak("water")}</div><button class="mini" data-a="cup" data-v="-1">${t("undo")}</button></div></div>`],
   ["sleep",6,box(t("sleepMood"),`<div class="seg" style="align-items:center"><button class="btn" data-a="sleep" data-v="-1">−</button><span class="big">${dd.sleep??0} h</span><button class="btn" data-a="sleep" data-v="1">+</button></div><p class="mut small">${t("mood")}</p><div class="moods">${MOODS.map((m,i)=>`<button class="${dd.mood===i+1?"on":""}" data-a="mood" data-v="${i+1}" aria-pressed="${dd.mood===i+1}" data-g="5" aria-label="${i+1}/5">${face(i)}</button>`).join("")}</div>`)],
   ["habits",12,box(t("daily"),`<div class="grid" data-sort="habit">${habits().map((x,i)=>{const on=isDone(day,x.id);return `<button class="habit item tilt glass ${on?"on":""}" data-g="${x.color||i%7+1}" data-a="${arr?"":"tick"}" data-id="${esc(x.id)}" aria-pressed="${on}">${tile(EMO[x.icon||"⭐"]?icon(EMO[x.icon||"⭐"]):`<b class="emo">${esc(x.icon)}</b>`,x.color||i%7+1)}<span class="tick">${on?icon("check"):""}</span><span><b>${esc(hname(x))}</b><br><span class="small">${on?t("done"):t("notYet")} · ${icon("fire")} ${streak(x.id)}</span></span></button>`}).join("")}</div>`,`<button class="mini" data-a="habit">+ ${t("add")}</button>`)],
   ["plan",12,box(t("plan"),eventRows(events().filter(e=>onDay(e,day))),`<button class="mini" data-a="event" data-v="${day}">+ ${t("add")}</button>`)]
@@ -993,6 +1004,16 @@ const EMO={"⏰":"wake","📚":"study","🥗":"eat","📵":"screen","🧹":"clea
 const tile=(inner,g)=>`<span class="gl" data-g="${g}">${inner}</span>`;
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* a cup that fills as you drink; the times are kept so a redraw carries the pour on instead of restarting it */
+let pour=null;
+function tumbler(w,goal,key){
+  const y=104-92*Math.min(1,w/goal),now=Date.now();
+  if(!pour||pour.key!==key)pour={key,from:y,to:y,at:0};
+  else if(pour.to!==y)pour={key,from:pour.to,to:y,at:now};
+  const age=now-pour.at,on=age<900,shape="M9 8H71L63 101Q62.5 106 57 106H23Q17.5 106 17 101Z";
+  const wave="M-40 0q10-5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V112H-40Z";
+  return `<button class="tumbler" data-a="cup" data-v="1" data-id="water" aria-label="${t("water")} +1"><svg viewBox="0 0 80 112" aria-hidden="true"><clipPath id="cupin"><path d="${shape}"/></clipPath><path class="shell" d="${shape}"/><g clip-path="url(#cupin)">${on&&pour.to<pour.from?`<rect class="stream" x="37" y="0" width="6" height="108" rx="3" style="animation-delay:-${age}ms"/>`:""}<g class="level${on?" moving":""}" style="--from:${pour.from}px;--to:${pour.to}px;transform:translateY(${pour.to}px);animation-delay:-${age}ms"><path class="wave" d="${wave}"/></g></g><path class="rim" d="${shape}"/><path class="shine" d="M19 18L25 92"/></svg></button>`;
+}
 let lastPage=null;
 function rise(){
   const order=PAGES.map(p=>p[0]),from=order.indexOf(lastPage),to=order.indexOf(page);lastPage=page;
