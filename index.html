@@ -460,6 +460,20 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 .pnow::before{content:"";position:absolute;inset-inline-start:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#ef4444}
 @media(max-width:699px){.pwk{--g:40px}#qa .btn{padding-inline:12px}}
 </style>
+<style>
+/* rounder squares in the planner and the calendar */
+.pwk{border:0;background:none;border-radius:0;overflow:visible}
+.phead,.pall,.pgrid{column-gap:5px}
+.phead>div{border:0;border-radius:20px}
+.pall{border:0;padding-block:5px}
+.pday{border:0;border-radius:14px;background:rgba(128,136,150,.10)}
+.pcol{border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='52'%3E%3Crect y='2' width='100%25' height='48' rx='16' fill='%23808896' fill-opacity='.10'/%3E%3C/svg%3E") 0 0/100% 52px repeat-y}
+.pcol.now{background-color:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:16px}
+.pe{border-radius:18px;padding:6px 9px}
+.cal{gap:6px}.cal button{border-radius:18px;min-height:52px}
+@media(max-width:699px){.phead,.pall,.pgrid{column-gap:4px}.cal{gap:4px}.cal button{border-radius:14px;min-height:46px}}
+</style>
+
 
 
 
@@ -924,6 +938,15 @@ document.addEventListener("pointerdown",e=>{
 addEventListener("click",e=>{if(pSkip){pSkip=false;e.stopPropagation();e.preventDefault()}},true);
 let pWide=innerWidth<700;addEventListener("resize",()=>{if(pWide!==(innerWidth<700)){pWide=innerWidth<700;pStart=null;render()}});
 
+function calendarPage(){
+  const ds=daysOf(month),pad=(new Date(ds[0]+"T12:00").getDay()+1)%7,ev=events();
+  const names=Array.from({length:7},(_,i)=>new Date(2027,0,2+i).toLocaleDateString(locale(),{weekday:"short"}));
+  return monthNav()+widgets([
+  ["cal",8,`<div class="box"><div class="cal">${names.map(n=>`<b>${n}</b>`).join("")}${"<span></span>".repeat(pad)}${ds.map(d=>`<button class="${d===sel?"sel":""} ${d===today()?"now":""}" data-a="pickday" data-v="${d}">${+d.slice(8)}<span class="dots">${ev.filter(e=>onDay(e,d)).slice(0,3).map(e=>`<i style="background:${e.cat?CATS2[e.cat]:EV[e.type]||EV.task}"></i>`).join("")}</span></button>`).join("")}</div><div class="seg" style="margin-top:10px">${Object.keys(EV).map(k=>`<span class="tag" style="background:${EV[k]}">${t("ev_"+k)}</span>`).join("")}</div></div>`],
+  ["sel",4,box(new Date(sel+"T12:00").toLocaleDateString(locale(),{weekday:"long",day:"numeric",month:"long"}),eventRows(ev.filter(e=>onDay(e,sel))),`<button class="btn pri" data-a="event" data-v="${sel}">+ ${t("add")}</button>`)],
+  ["next",12,box(t("upcoming"),eventRows(ev.filter(e=>e.date>=today()&&!e.done).slice(0,8)))]]);
+}
+
 function tasksPage(){
   const all=list("tasks","task").sort((a,b)=>a.order-b.order),show=all.filter(x=>filter==="all"||(filter==="done")===!!x.done);
   const td=today(),soon=events().filter(e=>e.date>=td&&!e.done&&!e.repeat).slice(0,8);
@@ -951,7 +974,7 @@ function render(){
   const note=mode==="local"?t("local"):slow?t("slow"):mode==="loading"||!canWrite()?t("loading"):"";
   const sx=$("#tbl")?.scrollLeft,app=$("#app"),typing=document.activeElement?.id==="qi";
   app.className=arr?"arr":"";const keepY=scrollY;app.style.minHeight=app.offsetHeight+"px";charts=[];
-  app.innerHTML=(note?`<div class="banner" role="status">${note}</div>`:"")+(arr?`<div class="banner">${t("customHint")}<div class="seg" style="margin-top:8px"><button class="mini" data-a="look">${t("accent")} / ${t("shape")}</button><button class="mini" data-a="reset">${t("reset")}</button></div></div>`:"")+({habits:habitsPage,progress:progressPage,money:moneyPage,tasks:tasksPage,memories:memoriesPage})[page]();
+  app.innerHTML=(note?`<div class="banner" role="status">${note}</div>`:"")+(arr?`<div class="banner">${t("customHint")}<div class="seg" style="margin-top:8px"><button class="mini" data-a="look">${t("accent")} / ${t("shape")}</button><button class="mini" data-a="reset">${t("reset")}</button></div></div>`:"")+({habits:habitsPage,calendar:calendarPage,progress:progressPage,money:moneyPage,tasks:tasksPage,memories:memoriesPage})[page]();
   drawCharts();pack();watch();if($("#pscroll"))$("#pscroll").scrollTop=pTop;app.style.minHeight="";if(!fresh)scrollTo(0,keepY);
   if(typing)$("#qi")?.focus({preventScroll:true});
   if(sx!=null&&$("#tbl"))$("#tbl").scrollLeft=sx;
@@ -959,7 +982,7 @@ function render(){
   app.classList.toggle("money",page==="money");
   if(fresh&&canWrite()){fresh=false;if(!calm())app.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"});reveal();rise()}
 }
-const PAGES=[["habits","#5fd08a","#178a62"],["progress","#c39bff","#7446d6"],["money","#ffd36e","#e08a12"],["tasks","#69d9e6","#1784a8"],["memories","#ff9fd0","#c6418c"]];
+const PAGES=[["habits","#5fd08a","#178a62"],["calendar","#ff8a80","#d93d5c"],["progress","#c39bff","#7446d6"],["money","#ffd36e","#e08a12"],["tasks","#69d9e6","#1784a8"],["memories","#ff9fd0","#c6418c"]];
 const PATHS={habits:"M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 20l8-9",list:"M4 6l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8",calendar:"M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM4 10h16M8 3v4M16 3v4",progress:"M4 20V4M4 20h16M7 15l4-5 3 3 5-7",money:"M4 7h15a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h12M15 13.500h2",tasks:"M5 4h5v6H5zM14 4h5v4h-5zM14 12h5v8h-5zM5 14h5v6H5z",memories:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01",add:"M12 5v14M5 12h14",custom:"M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",gear:"M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"};
 Object.assign(PATHS,{wake:"M12 7a7 7 0 100 14 7 7 0 000-14zM12 10v4l3 2M4 6l3-3M20 6l-3-3",study:"M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v13",eat:"M12 8c-2-2-7-2-7 4 0 4 3 8 5 8l2-1 2 1c2 0 5-4 5-8 0-6-5-6-7-4zM12 8c0-3 1-4 3-5",screen:"M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2",clean:"M14 4l-4 8M7 12h8l2 8H5z",prep:"M6 9h12v11H6zM9 9V6a3 3 0 016 0v3M9 14h6",coffee:"M5 9h11v6a5 5 0 01-5 5h-1a5 5 0 01-5-5zM16 11h1.5a2.500 2.500 0 010 5H16M8 3v3M12 3v3",star:"M12 4l2.5 5 5.5.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z",drop:"M12 3c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z",check:"M5 12.500l4.500 4.500L19 7",fire:"M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-3 2-4 3-6 1 2 2 2 2 2 1-2 1-4 1-7z",clock:"M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2"});
 const FACES=["M8 17c2-3 6-3 8 0","M8 15h8","M9 16h6","M8 14c2 2 6 2 8 0","M7 13c1 6 9 6 10 0z"];
@@ -1059,12 +1082,13 @@ async function upload(file){
 const today=()=>ymd(new Date());
 function eventForm(id,preset){
   const x=id?data.core[id]:null,v={...preset,...x};
-  form(t("planner"),[{k:"title",v:v.title},{k:"cat",l:"group",v:v.cat??pCat,opts:[["","—"],...Object.keys(CATS2).map(k=>[k,t("k_"+k)])]},{k:"type",v:v.type||"event",opts:Object.keys(EV).map(k=>[k,t("ev_"+k)])},{k:"date",type:"date",v:v.date||sel},{k:"time",type:"time",opt:1,v:v.time},{k:"dur",l:"howLong",v:String(v.dur||60),opts:[["30","30m"],["60","1h"],["90","1.5h"],["120","2h"],["180","3h"]]},{k:"repeat",l:"repeats",v:v.repeat||"",opts:[["",t("never")],["day",t("daily_r")],["week",t("weekly_r")]]}],o=>{sel=o.date;if(page==="tasks"&&(o.date<pStart||o.date>addDays(pStart,pDays()-1)))pStart=weekStart(o.date);put("core",id||uid("ev"),{...x,...o,dur:+o.dur||60})},x&&(()=>put("core",id,null)))
+  form(t("planner"),[{k:"title",v:v.title},{k:"cat",l:"group",v:v.cat??pCat,opts:[["","—"],...Object.keys(CATS2).map(k=>[k,t("k_"+k)])]},{k:"type",v:v.type||"event",opts:Object.keys(EV).map(k=>[k,t("ev_"+k)])},{k:"date",type:"date",v:v.date||sel},{k:"time",type:"time",opt:1,v:v.time},{k:"dur",l:"howLong",v:String(v.dur||60),opts:[["30","30m"],["60","1h"],["90","1.5h"],["120","2h"],["180","3h"]]},{k:"repeat",l:"repeats",v:v.repeat||"",opts:[["",t("never")],["day",t("daily_r")],["week",t("weekly_r")]]}],o=>{sel=o.date;if(page==="calendar")month=o.date.slice(0,7);if(page==="tasks"&&(o.date<pStart||o.date>addDays(pStart,pDays()-1)))pStart=weekStart(o.date);put("core",id||uid("ev"),{...x,...o,dur:+o.dur||60})},x&&(()=>put("core",id,null)))
 }
 const dateF=()=>({k:"date",type:"date",v:today()});
 const A={
   go:v=>{page=v;fresh=true;try{history.replaceState(null,"","#"+v)}catch(e){}scrollTo(0,0);render()},
   month:v=>{const d=new Date(month+"-15T12:00");d.setMonth(d.getMonth()+ +v);month=ymd(d).slice(0,7);sel=month===today().slice(0,7)?today():month+"-01";render()},
+  pickday:v=>{sel=v;render()},
   pweek:v=>{pStart=+v?addDays(pStart,+v*pDays()):weekStart(today());render()},
   pcat:v=>{pCat=pCat===v?"":v;render()},
   event:(v,id)=>eventForm(id,{date:v}),
@@ -1154,7 +1178,7 @@ addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&matchMedia("(hove
 addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"&&(e.target.closest("#nav")||$("#nav").classList.contains("open")))nearNav(e)});
 $("#nav").addEventListener("focusin",e=>{if(e.target.matches(":focus-visible"))$("#nav").classList.add("open")});
 $("#nav").addEventListener("focusout",()=>$("#nav").classList.remove("open"));
-const fromHash=()=>{const h=location.hash.slice(1).replace(/^list$/,"progress").replace(/^calendar$/,"tasks");if(PAGES.some(p=>p[0]===h)&&h!==page){page=h;fresh=true}};
+const fromHash=()=>{const h=location.hash.slice(1).replace(/^list$/,"progress");if(PAGES.some(p=>p[0]===h)&&h!==page){page=h;fresh=true}};
 addEventListener("hashchange",()=>{fromHash();render()});
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
 fromHash();start();
