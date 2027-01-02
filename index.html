@@ -512,6 +512,17 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 .photo.f-film::before,.photo.f-film::after{content:"";position:absolute;left:6px;right:6px;margin:0;width:auto;height:8px;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,#e8e2d4 0 8px,transparent 8px 17px)}
 .photo.f-film::before{top:5px}.photo.f-film::after{bottom:4px}
 .photo.f-film button{color:#eee}
+.tally{position:relative;display:inline-block;min-width:1ch;text-align:center}
+.tally .in,.tally .out{display:inline-block}
+.tally .out{position:absolute;inset:0;pointer-events:none}
+.tally.up .in{animation:rollin .7s cubic-bezier(.3,1.5,.5,1) both}
+.tally.up .out{animation:rollout .45s ease-in both}
+.tally.down .in{animation:rollin .6s cubic-bezier(.3,1.3,.5,1) both;--from:-70%}
+.tally.down .out{animation:rollout .4s ease-in both;--to:70%}
+.tally .plus{position:absolute;left:7.2em;top:.7em;font-size:.45em;color:#2b86e0;opacity:0;pointer-events:none;animation:plus 1s ease-out both}
+@keyframes rollin{from{transform:translateY(var(--from,70%)) scale(.6);opacity:0;color:#2b86e0}55%{transform:translateY(0) scale(1.25);opacity:1;color:#2b86e0}to{transform:none;opacity:1}}
+@keyframes rollout{from{transform:none;opacity:1}to{transform:translateY(var(--to,-70%)) scale(.7);opacity:0}}
+@keyframes plus{0%{transform:translateY(6px);opacity:0}25%{opacity:1}to{transform:translateY(-16px);opacity:0}}
 </style>
 
 
@@ -718,7 +729,7 @@ function habitsPage(){
   <div class="days"><button class="btn" data-a="day" data-v="-1" aria-label="previous day">${s.lang==="ar"?"→":"←"}</button><button class="btn" data-a="day" data-v="0">${t("today")}</button><button class="btn" data-a="day" data-v="1" aria-label="next day">${s.lang==="ar"?"←":"→"}</button></div>`],
   ["prayers",12,box(t("prayers"),`<div class="prayers">${PR.map(([id,a,b])=>`<button class="pray tilt glass ${isDone(day,id)?"on":""}" style="background:linear-gradient(160deg,${a},${b})" data-a="tick" data-id="${id}" aria-pressed="${isDone(day,id)}"><span><b>${t(id)}</b><br><span class="small">${icon("fire")} ${streak(id)}</span></span><span class="tick">${isDone(day,id)?icon("check"):""}</span></button>`).join("")}</div>`)],
   ["water",6,`<div class="water glass" data-g="2">${tumbler(w,+s.water,day)}
-  <div style="flex:1;min-width:120px"><h2>${t("water")}</h2><div class="big">${w} / ${s.water}</div><div class="small">${t("tapCup")} · ${icon("fire")} ${streak("water")}</div><button class="mini" data-a="cup" data-v="-1">${t("undo")}</button></div></div>`],
+  <div style="flex:1;min-width:120px"><h2>${t("water")}</h2><div class="big">${tally()} / ${s.water}</div><div class="small">${t("tapCup")} · ${icon("fire")} ${streak("water")}</div><button class="mini" data-a="cup" data-v="-1">${t("undo")}</button></div></div>`],
   ["sleep",6,box(t("sleepMood"),`<div class="seg" style="align-items:center"><button class="btn" data-a="sleep" data-v="-1">−</button><span class="big">${dd.sleep??0} h</span><button class="btn" data-a="sleep" data-v="1">+</button></div><p class="mut small">${t("mood")}</p><div class="moods">${MOODS.map((m,i)=>`<button class="${dd.mood===i+1?"on":""}" data-a="mood" data-v="${i+1}" aria-pressed="${dd.mood===i+1}" data-g="5" aria-label="${i+1}/5">${face(i)}</button>`).join("")}</div>`)],
   ["habits",12,box(t("daily"),`<div class="grid" data-sort="habit">${habits().map((x,i)=>{const on=isDone(day,x.id);return `<button class="habit item tilt glass ${on?"on":""}" data-g="${x.color||i%7+1}" data-a="${arr?"":"tick"}" data-id="${esc(x.id)}" aria-pressed="${on}">${tile(EMO[x.icon||"⭐"]?icon(EMO[x.icon||"⭐"]):`<b class="emo">${esc(x.icon)}</b>`,x.color||i%7+1)}<span class="tick">${on?icon("check"):""}</span><span><b>${esc(hname(x))}</b><br><span class="small">${on?t("done"):t("notYet")} · ${icon("fire")} ${streak(x.id)}</span></span></button>`}).join("")}</div>`,`<button class="mini" data-a="habit">+ ${t("add")}</button>`)],
   ["plan",12,box(t("plan"),eventRows(events().filter(e=>onDay(e,day))),`<button class="mini" data-a="event" data-v="${day}">+ ${t("add")}</button>`)]
@@ -1037,12 +1048,19 @@ const EMO={"⏰":"wake","📚":"study","🥗":"eat","📵":"screen","🧹":"clea
 const tile=(inner,g)=>`<span class="gl" data-g="${g}">${inner}</span>`;
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* the count rolls to its new value as the drops land, on the same clock as the water */
+function tally(){
+  const {n,was,at}=pour,age=Date.now()-at;
+  if(n===was||age>=1400)return `<span class="tally">${n}</span>`;
+  const d=(n>was?420:0)-age;
+  return `<span class="tally ${n>was?"up":"down"}"><span class="in" style="animation-delay:${d}ms">${n}</span><span class="out" aria-hidden="true" style="animation-delay:${d}ms">${was}</span>${n>was?`<b class="plus" aria-hidden="true" style="animation-delay:${d}ms">+${n-was}</b>`:""}</span>`;
+}
 /* a cup that fills as you drink; the times are kept so a redraw carries the movement on instead of restarting it */
 let pour=null;
 function tumbler(w,goal,key){
   const y=104-92*Math.min(1,w/goal),now=Date.now();
-  if(!pour||pour.key!==key)pour={key,from:y,to:y,at:0};
-  else if(pour.to!==y)pour={key,from:pour.to,to:y,at:now};
+  if(!pour||pour.key!==key)pour={key,from:y,to:y,at:0,n:w,was:w};
+  else if(pour.n!==w)pour={key,from:pour.to,to:y,at:now,n:w,was:pour.n};
   const age=now-pour.at,on=age<2600,up=pour.to<pour.from,wait=up?420:0,shape="M9 8H71L63 101Q62.5 106 57 106H23Q17.5 106 17 101Z";
   /* one long smooth swell, repeating every 60 units */
   const swell=a=>`M-60 0Q-45 ${-a} -30 0T0 0T30 0T60 0T90 0T120 0T150 0`,body=a=>swell(a)+"V120H-60Z";
