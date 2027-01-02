@@ -487,6 +487,22 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 @keyframes wave{to{transform:translateX(-40px)}}
 @keyframes drip{from{transform:translateY(0);opacity:1}99%{opacity:1}to{transform:translateY(var(--hit));opacity:0}}
 @keyframes ripple{from{transform:scale(.2);opacity:.9}to{transform:scale(1.5);opacity:0}}
+/* the board keeps its photos in their own layer, so the side bar and dialogs stay on top */
+.board{isolation:isolate;z-index:0}
+.photo{width:min(200px,46%)}
+.photo img{aspect-ratio:auto;height:auto;object-fit:contain;min-height:60px}
+.frames{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.frames .mini.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.photo.f-tape::before{top:-11px;margin-left:-36px;width:72px;height:22px;border-radius:2px;background:rgba(244,226,165,.82);box-shadow:0 1px 3px rgba(0,0,0,.25);transform:rotate(-4deg)}
+.photo.f-gallery{border:7px solid #1c1a18;padding:12px 12px 6px;background:#fbfaf6;color:#222;box-shadow:inset 0 0 0 2px #c9a45c,0 12px 22px rgba(0,0,0,.4)}
+.photo.f-gallery::before,.photo.f-clean::before{display:none}
+.photo.f-clean{padding:6px 6px 8px;border-radius:20px}
+.photo.f-clean img{border-radius:15px}
+.photo.f-clean .cap{padding-inline:6px}
+.photo.f-film{background:#121212;color:#eee;padding:18px 8px 16px;border-radius:4px}
+.photo.f-film::before,.photo.f-film::after{content:"";position:absolute;left:6px;right:6px;margin:0;width:auto;height:8px;border-radius:0;box-shadow:none;background:repeating-linear-gradient(90deg,#e8e2d4 0 8px,transparent 8px 17px)}
+.photo.f-film::before{top:5px}.photo.f-film::after{bottom:4px}
+.photo.f-film button{color:#eee}
 </style>
 
 
@@ -526,7 +542,7 @@ debts:["Money I owe","اللي عليّا"],bills:["Monthly payments","الدف�
 name:["Name","الاسم"],amount:["Amount","المبلغ"],total:["Total owed","إجمالي الدين"],target:["Target","المستهدف"],note:["What for","على إيه"],date:["Date","التاريخ"],text:["Task","المهمة"],color:["Color","اللون"],icon:["Emoji","إيموجي"],caption:["Caption","تعليق"],
 save:["Save","حفظ"],cancel:["Cancel","إلغاء"],del:["Delete","مسح"],sure:["Tap again to delete","دوس تاني للمسح"],edit:["Edit","تعديل"],close:["Close","قفل"],
 unfinished:["Unfinished","لسه ما خلصتش"],finished:["Finished","خلصت"],all:["All","الكل"],newTask:["New task","مهمة جديدة"],dragHint:["Drag ⠿ to arrange your squares","اسحب ⠿ عشان ترتّب المربعات"],
-addPhoto:["Add photo","ضيف صورة"],boardHint:["Drag photos anywhere on the board","حرّك الصور في أي حتة على البورد"],
+addPhoto:["Add photo","ضيف صورة"],style:["Style","الشكل"],fr_board:["Same as board","زي البورد"],fr_polaroid:["Polaroid","بولارويد"],fr_tape:["Tape","لزق"],fr_gallery:["Gallery","برواز"],fr_clean:["Rounded","مدوّر"],fr_film:["Film","فيلم"],boardHint:["Drag photos anywhere on the board","حرّك الصور في أي حتة على البورد"],
 theme:["Theme","الشكل"],auto:["Auto","تلقائي"],light:["Light","فاتح"],dark:["Dark","غامق"],language:["Language","اللغة"],customize:["Customize","تخصيص"],yourName:["Your name","اسمك"],accent:["Accent color","اللون الأساسي"],goalCups:["Cups of water a day","كوبايات المية في اليوم"],currency:["Currency","العملة"],header:["Header picture","صورة الغلاف"],choose:["Choose picture","اختار صورة"],scene:["Use the drawing","استخدم الرسمة"],editHabits:["Habits","العادات"],
 list:["Habit list","قايمة العادات"],calendar:["Calendar","النتيجة"],progress:["Progress","التقدم"],addNew:["Add new","ضيف"],doneC:["Done","خلصت"],reset:["Reset layout","رجّع الترتيب"],shape:["Task shape","شكل المهام"],squares:["Squares","مربعات"],circles:["Circles","دواير"],customHint:["Drag ⠿ to move a card. Drag ◢ sideways for width and up or down for size.","اسحب ⠿ عشان تحرّك الكارت، و ◢ يمين وشمال للعرض، وفوق وتحت للحجم."],
 type:["Type","النوع"],time:["Time","الساعة"],title:["Title","العنوان"],ev_task:["Task","مهمة"],ev_deadline:["Deadline","ديدلاين"],ev_exam:["Exam","امتحان"],ev_event:["Event","مناسبة"],upcoming:["Coming up","اللي جاي"],nothing:["Nothing planned.","مفيش حاجة."],daysLeft:["days left","يوم فاضل"],plan:["Plan for this day","خطة اليوم"],
@@ -970,12 +986,18 @@ function tasksPage(){
 }
 
 /* photo board */
+const FRAMES=["polaroid","tape","gallery","clean","film"];
+const frameOf=p=>FRAMES.includes(p.frame)?p.frame:FRAMES.includes(S().frame)?S().frame:"polaroid";
+/* photos keep their own shape, so the board is measured once they have loaded */
+function fitBoard(){const b=document.querySelector(".board");if(b)b.style.height=Math.max(520,...[...b.children].map(c=>c.offsetTop+c.offsetHeight+30))+"px"}
+document.addEventListener("load",e=>{if(e.target.closest&&e.target.closest(".photo"))fitBoard()},true);
 const canPhoto=()=>assets||mode==="local"||!!cloud;
 const src=p=>p.asset?"/_blob/"+p.asset:p.data;
 function memoriesPage(){
-  const ps=list("photos","ph"),h=Math.max(520,...ps.map(p=>p.y+280));
+  const ps=list("photos","ph"),h=Math.max(520,...ps.map(p=>p.y+360));
   return `<div class="head" style="margin-top:4px"><h1>${t("memories")}</h1>${canPhoto()?`<button class="btn pri" data-a="photo">${icon("add")} ${t("addPhoto")}</button>`:""}</div><p class="small mut">${t("boardHint")}</p>
-  <div class="board" style="height:${h}px">${ps.map(p=>`<div class="photo" data-id="${p._id}" style="left:calc(${+p.x} * (100% - min(180px,46%)));top:${+p.y}px;z-index:${p.z%1e9||1};transform:rotate(${+p.rot}deg)"><img alt="${esc(p.caption)}" src="${esc(src(p))}"><div class="cap"><span dir="auto">${esc(p.caption||p.date)}</span><button data-a="cap" data-id="${p._id}" aria-label="${t("edit")}">✎</button></div></div>`).join("")}</div>`;
+  <div class="frames" role="group" aria-label="${t("style")}">${FRAMES.map(k=>`<button class="mini ${(S().frame||"polaroid")===k?"on":""}" data-a="frame" data-v="${k}">${t("fr_"+k)}</button>`).join("")}</div>
+  <div class="board" style="height:${h}px">${ps.map(p=>`<div class="photo f-${frameOf(p)}" data-id="${p._id}" style="left:calc(${+p.x} * (100% - min(200px,46%)));top:${+p.y}px;z-index:${p.z%1e9||1};transform:rotate(${+p.rot}deg)"><img alt="${esc(p.caption)}" src="${esc(src(p))}"><div class="cap"><span dir="auto">${esc(p.caption||p.date)}</span><button data-a="cap" data-id="${p._id}" aria-label="${t("edit")}">✎</button></div></div>`).join("")}</div>`;
 }
 
 /* render */
@@ -1156,8 +1178,9 @@ const A={
   filter:v=>{filter=v;render()},
   task:(v,id)=>{const x=data.tasks[id];form(t(x?"edit":"newTask"),[{k:"text",v:x?.text}],o=>put("tasks",id||uid("task"),{done:false,order:Date.now(),...x,...o}),x&&(()=>put("tasks",id,null)))},
   toggle:(v,id)=>{const x=data.tasks[id];put("tasks",id,{...x,done:!x.done})},
-  photo:()=>pick(async f=>{const up=await upload(f),n=list("photos","ph").length;put("photos",uid("ph"),{...up,caption:"",date:today(),x:(n%3)/2,y:30+Math.floor(n/3)*230,rot:Math.round(Math.random()*10-5),z:Date.now()%1e9})}),
-  cap:(v,id)=>{const x=data.photos[id];form(t("memories"),[{k:"caption",v:x.caption,opt:1},{k:"date",type:"date",v:x.date}],o=>put("photos",id,{...x,...o}),()=>{put("photos",id,null);if(x.asset&&assets)assets.delete(x.asset).catch(()=>{})})}
+  photo:()=>pick(async f=>{const up=await upload(f),n=list("photos","ph").length;put("photos",uid("ph"),{...up,caption:"",date:today(),x:(n%3)/2,y:30+Math.floor(n/3)*300,rot:Math.round(Math.random()*10-5),z:Date.now()%1e9})}),
+  frame:v=>{setS({frame:v});list("photos","ph").forEach(({_id,...p})=>{if(p.frame)put("photos",_id,{...p,frame:""})})},
+  cap:(v,id)=>{const x=data.photos[id];form(t("memories"),[{k:"caption",v:x.caption,opt:1},{k:"date",type:"date",v:x.date},{k:"frame",l:"style",opt:1,v:x.frame||"",opts:[["",t("fr_board")],...FRAMES.map(k=>[k,t("fr_"+k)])]}],o=>put("photos",id,{...x,...o}),()=>{put("photos",id,null);if(x.asset&&assets)assets.delete(x.asset).catch(()=>{})})}
 };
 document.addEventListener("click",e=>{const el=e.target.closest("#app [data-a],#nav [data-a],#bar [data-a]");if(el&&A[el.dataset.a])A[el.dataset.a](el.dataset.v,el.dataset.id,el)});
 
