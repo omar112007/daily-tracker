@@ -522,6 +522,33 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 .psize,.bsize{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:nwse-resize;touch-action:none;z-index:5}
 .psize{right:-12px;bottom:-12px}
 .bsize{right:6px;bottom:6px;width:34px;height:34px;z-index:1000000000}
+/* the top picture plays like a short film, in its own colours */
+.hero:not(.pic)::after,.scenes .art::after{display:none}
+.film :is(.glow,.twinkle,.bob,.sail,.lean,.flap,.floaty,.petal){transform-box:fill-box;transform-origin:center}
+.film .drift{transform-box:view-box;animation:drift linear infinite}
+.film .flow{animation:flow linear infinite}
+.film .glow{animation:glow 5s ease-in-out infinite}
+.film .twinkle{animation:twinkle 3.2s ease-in-out infinite}
+.film .bob{transform-origin:50% 100%;animation:bob 3.6s ease-in-out infinite}
+.film .sail{animation:sail 28s ease-in-out infinite}
+.film .lean{transform-origin:50% 100%;animation:lean 4.6s ease-in-out infinite}
+.film .flap{animation:flap .9s ease-in-out infinite}
+.film .flicker{animation:flicker 9s steps(1) infinite}
+.film .floaty{animation:floaty 7s ease-in-out infinite}
+.film .shoot{transform-box:view-box;opacity:0;animation:shoot 7s linear infinite}
+.film .petal{animation:petal 8s ease-in infinite}
+@keyframes drift{from{transform:translateX(-90px)}to{transform:translateX(690px)}}
+@keyframes flow{to{transform:translateX(40px)}}
+@keyframes glow{50%{transform:scale(1.14);opacity:.18}}
+@keyframes twinkle{50%{opacity:.15;transform:scale(.7)}}
+@keyframes bob{25%{transform:translateY(-3px) rotate(2.5deg)}75%{transform:translateY(2px) rotate(-2.5deg)}}
+@keyframes sail{0%,100%{transform:translateX(-46px)}50%{transform:translateX(70px)}}
+@keyframes lean{50%{transform:skewX(-3deg)}}
+@keyframes flap{50%{transform:scaleY(.25)}}
+@keyframes flicker{30%,42%{opacity:.25}70%{opacity:.6}}
+@keyframes floaty{50%{transform:translateY(-9px)}}
+@keyframes shoot{0%{transform:translate(360px,20px);opacity:0}4%{opacity:1}16%{transform:translate(150px,105px);opacity:0}100%{transform:translate(150px,105px);opacity:0}}
+@keyframes petal{0%{transform:translate(0,0);opacity:0}10%{opacity:1}90%{opacity:.9}100%{transform:translate(-110px,90px) rotate(540deg);opacity:0}}
 </style>
 
 
@@ -679,16 +706,46 @@ const allIds=()=>[...PR.map(p=>p[0]),"water",...habits().map(h=>h.id)];
 function streak(id){let n=0;const d=new Date(day+"T12:00");if(!isDone(ymd(d),id))d.setDate(d.getDate()-1);while(isDone(ymd(d),id)){n++;d.setDate(d.getDate()-1)}return n}
 const SCENES=["lake","mountains","desert","city","space","blossom"],DARK=["city","space"];
 function art(k,night){
-  const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,bg=f=>`<rect width="600" height="260" fill="${f}"/>`;
-  const stars=[[60,40],[140,90],[230,30],[300,110],[380,50],[470,130],[540,35],[575,95],[110,150]].map(([x,y])=>C(x,y,1.8,"#fff")).join("");
-  const body={
-  mountains:bg("#bfe0f5")+C(470,120,24,"#ffe08a")+P("M0 210L130 120l90 70 90-90 130 110 70-70 90 70v50H0z","#7f9cb8")+P("M130 120l-24 19 18-4 12 8 14-5zM310 100l-24 25 18-6 12 10 18-8z","#fff")+P("M0 215Q150 170 300 215T600 205v55H0z","#5da66c")+P("M0 240Q200 215 380 240T600 232v28H0z","#3f8a62"),
-  desert:bg("#ffd9a0")+C(430,140,32,"#fff0c2")+P("M0 180Q120 120 260 180T600 150v110H0z","#e9b066")+P("M0 215Q180 160 360 215T600 200v60H0z","#d8934a")+P("M95 232v-62h10v62zM95 200H80v-22h7v15h8zM105 190h16v-22h-7v15h-9z","#4f7a4a"),
-  city:bg("#1c2450")+stars+C(480,120,22,"#eef0ff")+[[0,190],[50,170],[105,200],[150,150],[215,188],[265,165],[325,198],[370,145],[440,180],[500,160],[555,192]].map(([x,y])=>`<rect x="${x}" y="${y}" width="48" height="${260-y}" fill="#2f3b6e"/>`+[0,1].map(r=>`<rect x="${x+9}" y="${y+10+r*22}" width="9" height="11" fill="#ffd86b"/><rect x="${x+29}" y="${y+10+r*22}" width="9" height="11" fill="#ffd86b" opacity=".4"/>`).join("")).join(""),
-  space:bg("#141033")+stars+C(430,150,36,"#c99bff")+`<ellipse cx="430" cy="150" rx="66" ry="12" fill="none" stroke="#ffd9a0" stroke-width="6" transform="rotate(-14 430 150)"/>`+C(190,140,12,"#8fd6ff")+P("M0 225Q150 170 320 225T600 205v55H0z","#3b2f6b")+C(120,232,12,"#2c2255")+C(470,240,18,"#2c2255"),
-  blossom:bg("#ffe3ee")+C(410,135,26,"#fff3c4")+P("M0 200Q150 150 320 200T600 180v80H0z","#b9dca0")+P("M0 230Q200 200 400 232T600 222v38H0z","#8cc58a")+P("M500 232q6-60-8-96l12-4q18 40 12 100z","#6b4a3a")+[[490,158,28],[528,150,25],[510,138,23],[468,174,19],[548,172,20]].map(c=>C(...c,"#f7a8c4")).join("")+[[380,160],[330,110],[270,185],[420,205],[210,140]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="6" ry="3.5" fill="#f48fb3" transform="rotate(30 ${x} ${y})"/>`).join("")
-  }[k];
-  return body?`<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${body}</svg>`:scene(night);
+  const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+  /* every movement starts from the clock, so a redraw doesn't send the film back to its beginning */
+  const wait=d=>`style="animation-delay:calc(var(--t) - ${d}s)"`;
+  const sky=(id,...c)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((x,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${x}"/>`).join("")}</linearGradient></defs><rect width="600" height="260" fill="url(#${id})"/>`;
+  const stars=[[60,40],[140,90],[230,30],[300,100],[380,50],[470,130],[540,35],[575,95],[110,145],[20,75],[265,62],[505,75]].map(([x,y],i)=>C(x,y,i%3?1.4:2.1,"#fff",`class="twinkle" ${wait(i*.47)}`)).join("");
+  const sun=(x,y,r,f,h)=>C(x,y,r*1.9,h,`class="glow" opacity=".35" ${wait(0)}`)+C(x,y,r,f);
+  const cloud=(y,z,dur,d,o=.95)=>`<g class="drift" style="animation-duration:${dur}s;animation-delay:calc(var(--t) - ${d}s)"><g transform="translate(0 ${y}) scale(${z})" fill="#fff" opacity="${o}"><ellipse cx="0" cy="12" rx="44" ry="13"/><circle cx="-14" cy="6" r="15"/><circle cx="12" cy="0" r="20"/></g></g>`;
+  const birds=(y,dur,d)=>`<g class="drift" style="animation-duration:${dur}s;animation-delay:calc(var(--t) - ${d}s)"><g transform="translate(0 ${y})" fill="none" stroke="#33455c" stroke-width="1.8" stroke-linecap="round">${[[0,0],[22,9],[-19,12]].map(([x,dy],i)=>`<g transform="translate(${x} ${dy})"><path class="flap" ${wait(i*.23)} d="M-7 0q3.5-6 7 0q3.5-6 7 0"/></g>`).join("")}</g></g>`;
+  const ripples=(c,rows)=>rows.map(([y,dur,o],i)=>`<path class="flow" style="animation-duration:${dur}s;animation-delay:var(--t)" d="M-80 ${y}${"q10-3.5 20 0t20 0".repeat(20)}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity="${o}"/>`).join("");
+  let body="";
+  if(k==="lake")body=sky("sk-lake"+(night?"n":""),...(night?["#0b1437","#1d2c5e","#3a4f86"]:["#4f9fe6","#9fd0f5","#e4f4fc"]))
+    +(night?stars+C(440,62,62,"#cfd8ff",`class="glow" opacity=".18" ${wait(0)}`)+C(440,62,30,"#f4f1dc")+C(430,55,6,"#ddd8bd")+C(450,72,4,"#ddd8bd"):sun(440,62,30,"#ffd84d","#fff1a8"))
+    +cloud(44,1,80,18,night?.18:.95)+cloud(84,.7,115,70,night?.14:.9)+cloud(30,.55,140,115,night?.12:.8)+(night?"":birds(90,34,9))
+    +P("M0 190Q130 112 300 180T600 158V260H0z",night?"#223a4e":"#8fbf7a")
+    +P("M0 196H600V260H0z",night?"#1c3566":"#3f97c9")
+    +ripples(night?"#aebcf0":"#e8f8ff",[[204,5,.7],[214,7,.5],[226,6,.45]])
+    +(night?`<ellipse cx="440" cy="208" rx="16" ry="2.5" fill="#f4f1dc" class="glow" opacity=".5" ${wait(1)}/><ellipse cx="440" cy="218" rx="10" ry="2" fill="#f4f1dc" class="glow" opacity=".35" ${wait(2)}/>`:"")
+    +`<g class="sail" ${wait(0)}><g class="bob" ${wait(0)}><path d="M330 216V148q36 36 36 64z" fill="${night?"#e8ecf5":"#fff"}"/><path d="M326 214l-26-4q10-30 26-52z" fill="#e4574c"/><path d="M328 216V146" stroke="#5a3a26" stroke-width="2"/><path d="M298 217h68l-11 13h-46z" fill="#8a4b32"/></g></g>`
+    +[20,48,500,530,558].map((x,i)=>`<g class="lean" ${wait(i*.9)}><path d="M${x+12} 200h4v12h-4z" fill="#6b4a32"/><path d="M${x} 202l14-48 14 48z" fill="${night?"#14372c":i%2?"#2f7d4f":"#276b45"}"/></g>`).join("")
+    +P("M0 232Q150 216 300 242T600 230V260H0z",night?"#18382c":"#4f9a4e");
+  if(k==="mountains")body=sky("sk-mount","#5aa7ea","#a9d6f6","#e8f5fd")+sun(470,80,24,"#ffd84d","#fff1a8")+cloud(48,.9,95,30)+cloud(96,.65,130,90,.85)+birds(70,40,22)
+    +P("M0 210L130 110l90 80 90-100 130 120 70-70 90 70v50H0z","#6f87a3")+P("M130 110l-27 22 19-4 12 9 15-6zM310 90l-26 29 19-7 13 11 19-9z","#fff")
+    +P("M0 215Q150 170 300 215T600 205v55H0z","#5b9c4f")+P("M0 240Q200 215 380 240T600 232v28H0z","#2f7a45")
+    +[40,62,84,430,452,540].map((x,i)=>`<g class="lean" ${wait(i*.7)}><path d="M${x} 236l10-34 10 34z" fill="#1f5a35"/></g>`).join("");
+  if(k==="desert")body=sky("sk-desert","#f2955a","#ffc27a","#ffe6b8")+sun(430,130,32,"#fff3b0","#ffd27a")+cloud(46,.7,130,40,.55)+birds(64,46,5)
+    +P("M0 180Q120 120 260 180T600 150v110H0z","#dfa25a")+P("M0 215Q180 160 360 215T600 200v60H0z","#c6823f")
+    +`<g class="lean" ${wait(0)}><path d="M95 232v-62h10v62zM95 200H80v-22h7v15h8zM105 190h16v-22h-7v15h-9z" fill="#3f7a43"/></g>`
+    +[[0,214,9],[3,232,12]].map(([d,y,dur])=>`<path class="flow" style="animation-duration:${dur}s;animation-delay:var(--t)" d="M-80 ${y}${"q10-3 20 0t20 0".repeat(20)}" fill="none" stroke="#f0c789" stroke-width="1.5" opacity=".7"/>`).join("");
+  if(k==="city")body=sky("sk-city","#070b24","#1b2456","#4b3f7a")+stars+C(480,80,22,"#f4f1dc")+cloud(60,.8,120,30,.12)
+    +[[0,190],[50,170],[105,200],[150,150],[215,188],[265,165],[325,198],[370,145],[440,180],[500,160],[555,192]].map(([x,y],n)=>`<rect x="${x}" y="${y}" width="48" height="${260-y}" fill="${n%2?"#232b52":"#2c355f"}"/>`+[0,1,2].map(r=>[9,29].map((dx,i)=>`<rect x="${x+dx}" y="${y+10+r*22}" width="9" height="11" fill="#ffd86b" class="flicker" ${wait((n*3+r*5+i*7)%11*.9)}/>`).join("")).join("")).join("");
+  if(k==="space")body=sky("sk-space","#05030f","#141033","#33215c")+stars
+    +`<g class="shoot" ${wait(0)}><path d="M0 0l34-14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`
+    +`<g class="floaty" ${wait(0)}>`+C(430,140,36,"#d69b6a")+`<path d="M397 128h66M395 148h70" stroke="#b87a4c" stroke-width="6"/><ellipse cx="430" cy="140" rx="66" ry="12" fill="none" stroke="#f0d9a8" stroke-width="5" transform="rotate(-14 430 140)"/></g>`
+    +`<g class="floaty" ${wait(3)}>`+C(190,130,13,"#4f9fe6")+C(186,127,5,"#5fbf6a")+`</g>`
+    +P("M0 225Q150 170 320 225T600 205v55H0z","#6d6a72")+C(120,232,12,"#55525b")+C(470,240,18,"#55525b");
+  if(k==="blossom")body=sky("sk-blossom","#8cc9f2","#cfe9fb","#ffeef3")+sun(390,70,24,"#ffdc5e","#fff1a8")+cloud(46,.8,100,20)+birds(96,38,14)
+    +P("M0 200Q150 150 320 200T600 180v80H0z","#9ccc6f")+P("M0 230Q200 200 400 232T600 222v38H0z","#6cae52")
+    +P("M500 232q6-60-8-96l12-4q18 40 12 100z","#6b4a3a")+`<g class="lean" ${wait(0)}>`+[[490,158,28],[528,150,25],[510,130,23],[468,174,19],[548,172,20]].map(c=>C(...c,"#f59ab8")).join("")+[[484,150,11],[522,140,10],[540,166,8]].map(c=>C(...c,"#fbc3d5")).join("")+`</g>`
+    +[[470,150],[505,140],[535,165],[455,175],[520,170],[490,165],[550,150]].map(([x,y],i)=>`<ellipse class="petal" ${wait(i*1.3)} cx="${x}" cy="${y}" rx="5" ry="3" fill="#f48fb3"/>`).join("");
+  return body?`<svg class="film" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--t:-${(Date.now()/1000%3600).toFixed(2)}s">${body}</svg>`:art("lake",night);
 }
 function sceneForm(){
   const cur=S().pic?"":S().scene||"lake";
@@ -698,15 +755,7 @@ function sceneForm(){
   dlg.querySelector("#sx").onclick=()=>dlg.close();
   if(!dlg.open)dlg.showModal();
 }
-const TIPS=[["Start with the hardest task while your mind is fresh.", "ابدأ بأصعب مهمة وانت مخك فايق."], ["Ten minutes today beats zero minutes waiting for the perfect time.", "١٠ دقايق النهارده أحسن من إنك تستنى الوقت المثالي."], ["Put your phone in another room while you study.", "حط الموبايل في أوضة تانية وانت بتذاكر."], ["Write down three things to finish today, then do the first one.", "اكتب ٣ حاجات تخلصهم النهارده وابدأ بأول واحدة."], ["Missing one day is fine. Just don't miss two in a row.", "لو فاتك يوم عادي، بس متفوتش يومين ورا بعض."], ["Prepare tonight what you need tomorrow morning.", "جهز بالليل اللي هتحتاجه الصبح."], ["Study in 25 minute rounds with a 5 minute break.", "ذاكر ٢٥ دقيقة وريّح ٥."], ["Before you buy something, wait one day and ask if you still want it.", "قبل ما تشتري حاجة استنى يوم واسأل نفسك لسه عايزها؟"], ["Explain what you learned to someone. It shows what you really know.", "اشرح اللي اتعلمته لحد، هتعرف انت فاهم إيه بجد."], ["Drink a cup of water before you pick up your phone.", "اشرب كوباية مية قبل ما تمسك الموبايل."], ["Make the habit so small that you can't say no to it.", "صغّر العادة لحد ما متقدرش تقول لأ."], ["Save first, then spend what is left.", "حوّش الأول واصرف الباقي."], ["A clean desk makes it easier to start.", "المكتب النضيف بيسهل البداية."], ["Sleep is part of studying. Don't trade it away.", "النوم جزء من المذاكرة، متضحيش بيه."], ["Compare yourself with last month, not with other people.", "قارن نفسك بالشهر اللي فات مش بغيرك."], ["Finish one thing before you open another.", "خلص حاجة قبل ما تفتح غيرها."], ["Look at your week every Friday and pick one thing to improve.", "بص على أسبوعك كل جمعة واختار حاجة واحدة تحسنها."], ["When you don't feel like it, promise yourself just two minutes.", "لما متبقاش قادر، اوعد نفسك بدقيقتين بس."], ["Move your body for a few minutes. Your focus will thank you.", "اتحرك كام دقيقة، تركيزك هيتحسن."], ["Write every expense down. Small ones add up.", "اكتب كل مصروف، الصغير بيتجمع."], ["Do the thing you have been delaying. It is usually shorter than you think.", "اعمل الحاجة اللي مأجلها، غالبًا أقصر مما تتخيل."], ["Test yourself instead of only reading again.", "امتحن نفسك بدل ما تعيد قراية وبس."], ["Say no to one thing that wastes your time today.", "قول لأ لحاجة واحدة بتضيع وقتك النهارده."], ["Progress is quiet. Keep showing up.", "التقدم هادي، استمر بس."], ["Ask for help early. It saves hours.", "اطلب المساعدة بدري، هتوفر ساعات."], ["Go to bed a little earlier than yesterday.", "نام بدري شوية عن امبارح."], ["Tie a new habit to one you already do, like reading after prayer.", "اربط العادة الجديدة بحاجة بتعملها، زي القراية بعد الصلاة."], ["Tidy up for five minutes before you sleep.", "رتب ٥ دقايق قبل ما تنام."], ["Know why you want your goal. It helps on hard days.", "افتكر انت عايز هدفك ليه، هينفعك في الأيام الصعبة."], ["Celebrate a small win today, then take the next step.", "افرح بإنجاز صغير النهارده وكمّل."], ["Plan your study time like an appointment.", "حدد ميعاد للمذاكرة زي أي ميعاد مهم."]];
-function scene(night){
-  const trees=[20,48,500,530,558].map(x=>`<path d="M${x} 196l14-44 14 44z" fill="${night?"#163a34":"#3f8a62"}"/>`).join("");
-  return `<svg viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="600" height="260" fill="${night?"#18214a":"#9fd0f0"}"/>
-  <circle cx="440" cy="62" r="34" fill="${night?"#eef0ff":"#ffe08a"}"/>${night?'<circle cx="456" cy="52" r="30" fill="#18214a"/><g fill="#fff"><circle cx="120" cy="40" r="2"/><circle cx="260" cy="70" r="1.5"/><circle cx="330" cy="28" r="2"/><circle cx="550" cy="100" r="1.5"/></g>':'<g fill="#fff" opacity=".85"><ellipse cx="300" cy="70" rx="50" ry="16"/><ellipse cx="330" cy="58" rx="30" ry="16"/></g>'}
-  <path d="M0 190Q130 130 300 180T600 160V260H0z" fill="${night?"#24504a":"#8cc58a"}"/><path d="M0 196H600V232H0z" fill="${night?"#263f6e":"#7fc1df"}"/>
-  <path d="M300 218h62l-10 12h-42z" fill="#8a4b32"/><path d="M330 216V150q34 34 34 62z" fill="#fff"/><path d="M326 216l-24-4q10-28 24-48z" fill="#f3d9b0"/>
-  ${trees}<path d="M0 228Q150 214 300 236T600 226V260H0z" fill="${night?"#1b4038":"#5da66c"}"/></svg>`;
-}
+const TIPS=[["Your health comes first. Everything else stands on it.", "صحتك الأول، كل حاجة تانية واقفة عليها."], ["Call someone you love today. Don't wait for an occasion.", "كلّم حد بتحبه النهارده، متستناش مناسبة."], ["You don't have to be perfect, only a little better than yesterday.", "مش لازم تبقى مثالي، بس أحسن شوية من امبارح."], ["Be kind. Everyone is carrying something you can't see.", "خليك لطيف، كل واحد شايل حاجة انت مش شايفها."], ["Notice one good thing today and be thankful for it.", "خد بالك من حاجة حلوة النهارده واشكر عليها."], ["Your parents won't be here forever. Give them your time.", "أهلك مش هيفضلوا على طول، اديهم من وقتك."], ["Choose friends who make you want to be better.", "اختار صحاب يخلوك عايز تبقى أحسن."], ["A calm answer wins more than a loud one.", "الرد الهادي بيكسب أكتر من العالي."], ["Compare yourself with who you were, not with other people.", "قارن نفسك باللي كنت عليه، مش بالناس."], ["Rest is part of the road, not the end of it.", "الراحة جزء من الطريق مش نهايته."], ["Keep your promises, especially the small ones.", "حافظ على وعودك، خصوصًا الصغيرة."], ["Say sorry early. Pride costs more than an apology.", "اعتذر بدري، الكِبر تمنه أغلى من الاعتذار."], ["Bad days pass. Don't make big decisions inside one.", "الأيام الوحشة بتعدي، متاخدش قرارات كبيرة فيها."], ["Learn something that no one asked you to learn.", "اتعلم حاجة محدش طلبها منك."], ["Spend time outside. The sky is free.", "اقعد برا شوية، السما ببلاش."], ["Listen more than you speak. You'll learn what others miss.", "اسمع أكتر ما تتكلم، هتتعلم اللي غيرك مفوّته."], ["It's fine to ask for help. Strong people do it too.", "عادي تطلب مساعدة، الأقويا كمان بيعملوها."], ["What you do every day becomes who you are.", "اللي بتعمله كل يوم بيبقى انت."], ["Save a little, even when it's very little.", "حوّش شوية حتى لو قليل جدًا."], ["Don't carry yesterday's anger into today.", "متشيلش زعل امبارح لحد النهارده."], ["Courage is starting while you're still afraid.", "الشجاعة إنك تبدأ وانت لسه خايف."], ["Protect your sleep. Tomorrow is built tonight.", "حافظ على نومك، بكرة بيتبني الليلة."], ["Help someone without telling anyone about it.", "ساعد حد من غير ما تقول لحد."], ["Not every opinion needs your reply.", "مش كل رأي محتاج ترد عليه."], ["Time with people matters more than time on screens.", "وقتك مع الناس أهم من وقتك مع الشاشة."], ["Failing is information. Use it and try again.", "الفشل معلومة، استفيد منها وجرّب تاني."], ["Be honest, even when it's harder.", "خليك صادق حتى لو أصعب."], ["Slow progress is still progress.", "التقدم البطيء برضه تقدم."], ["Enjoy the road. Life isn't only the destination.", "استمتع بالطريق، الحياة مش بس الوصول."], ["Talk to yourself the way you talk to a good friend.", "كلّم نفسك زي ما بتكلم صاحبك."], ["Make today one you'd be glad to remember.", "خلّي النهارده يوم تحب تفتكره."]];
 const zoomFor=(w,d)=>page==="memories"?1:Math.max(.85,Math.min(1.35,w/d));
 const lay=()=>(S().layout||{})[page]||[];
 function widgets(items){
