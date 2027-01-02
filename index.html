@@ -566,6 +566,9 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 .hero.night .in{background:radial-gradient(60% 120% at 0 0,rgba(5,8,36,.65),rgba(5,8,36,.3) 55%,transparent)!important}
 html[dir=rtl] .hero:not(.pic) .in{background:radial-gradient(60% 120% at 100% 0,rgba(255,255,255,.7),rgba(255,255,255,.35) 55%,transparent)}
 html[dir=rtl] .hero.night .in{background:radial-gradient(60% 120% at 100% 0,rgba(5,8,36,.65),rgba(5,8,36,.3) 55%,transparent)!important}
+.film .rays{animation:rays 60s linear infinite}
+.film .twinkle{transform-box:fill-box;transform-origin:center}
+@keyframes rays{to{transform:rotate(360deg)}}
 </style>
 
 
@@ -722,7 +725,14 @@ const isDone=(d,id)=>id==="water"?dayDoc(d).water>=S().water:!!dayDoc(d).done[id
 const allIds=()=>[...PR.map(p=>p[0]),"water",...habits().map(h=>h.id)];
 function streak(id){let n=0;const d=new Date(day+"T12:00");if(!isDone(ymd(d),id))d.setDate(d.getDate()-1);while(isDone(ymd(d),id)){n++;d.setDate(d.getDate()-1)}return n}
 const SCENES=["town","lake","mountains","desert","city","space","blossom","beach","nile","aurora","winter"],DARK=["city","space","beach","nile","aurora"];
-function art(k,night){
+/* the pictures follow the real clock: dawn 6–8, day 8–16, sunset 16–18, then night */
+const hourNow=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60};
+const phaseOf=h=>h>=6&&h<8?"dawn":h>=8&&h<16?"day":h>=16&&h<18?"dusk":"night";
+const lightSky=(k,h=hourNow())=>phaseOf(h)==="day"&&k!=="space";
+function art(k,at){
+  const hour=typeof at==="number"?at:hourNow(),phase=phaseOf(hour),night=phase==="night";
+  /* the sun (or the moon) crosses the sky from the words' side to the far side as the hours pass */
+  const way=night?((hour-18+24)%24)/12:Math.max(0,Math.min(1,(hour-6)/12)),orbX=Math.round(250+290*way),orbY=Math.round(166-66*Math.sin(Math.PI*way));
   const id=k+(night?"n":""),defs=[];
   const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,E=(x,y,rx,ry,f,e="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
   /* every movement starts from the clock, so a redraw doesn't send the film back to its beginning */
@@ -731,21 +741,31 @@ function art(k,night){
   const stops=c=>c.map((x,i)=>Array.isArray(x)?`<stop offset="${x[1]}" stop-color="${x[0]}" stop-opacity="${x[2]??1}"/>`:`<stop offset="${i/(c.length-1)}" stop-color="${x}"/>`).join("");
   const grad=(n,...c)=>{defs.push(`<linearGradient id="${id}-${n}" x1="0" y1="0" x2="0" y2="1">${stops(c)}</linearGradient>`);return `url(#${id}-${n})`};
   const soft=(n,c,o=1,mid=.55)=>{defs.push(`<radialGradient id="${id}-${n}">${stops([[c,0,o],[c,mid,o*.75],[c,1,0]])}</radialGradient>`);return `url(#${id}-${n})`};
-  const sky=(...c)=>`<rect width="600" height="260" fill="${grad("sky",...c)}"/>`;
-  const stars=(n,h)=>Array.from({length:n},(_,i)=>C((rnd(i)*600).toFixed(1),(rnd(i+200)*h).toFixed(1),(.5+rnd(i+400)*1.1).toFixed(2),"#fff",i%3?`opacity="${(.4+rnd(i+7)*.5).toFixed(2)}"`:`class="twinkle" ${wait((i*.37).toFixed(2))}`)).join("");
-  const sun=(x,y,r,core,halo)=>{const h=soft("halo",halo,.75,.25);return C(x,y,r*4,h,`class="glow" ${wait(0)}`)+C(x,y,r*1.7,h)+C(x,y,r,core)};
-  const moon=(x,y,r)=>C(x,y,r*3.4,soft("mhalo","#cfdcff",.35,.2),`class="glow" ${wait(0)}`)+C(x,y,r,grad("moon","#fdfbee","#d9d6c4"))+[[-.3,-.25,.22],[.25,.3,.16],[.35,-.35,.1],[-.15,.4,.1]].map(([a,b,c])=>C(x+a*r,y+b*r,c*r,"#b9b5a3",'opacity=".45"')).join("");
-  const puffs=(n,c,o)=>{const f=soft(n,c,o,.5);return (y,z,dur,d)=>`<g class="drift" ${timed(dur,d)}><g transform="translate(0 ${y}) scale(${z})">${[[-34,9,30,15],[-12,0,30,22],[14,-5,36,26],[38,6,34,17],[4,12,58,14],[-46,14,26,9],[56,13,26,9]].map(([a,b,rx,ry])=>E(a,b,rx,ry,f)).join("")}</g></g>`};
+  const stars=(n,h)=>(phase==="day"||phase==="dawn")&&k!=="space"?"":Array.from({length:n},(_,i)=>C((rnd(i)*600).toFixed(1),(rnd(i+200)*h).toFixed(1),(.5+rnd(i+400)*1.1).toFixed(2),"#fff",i%3?`opacity="${(.4+rnd(i+7)*.5).toFixed(2)}"`:`class="twinkle" ${wait((i*.37).toFixed(2))}`)).join("");
+  const sun=(_x,_y,r,core="#fff6cf",halo="#ffe27a")=>{if(night)return moon(_x,_y,Math.max(14,r*.9));const x=orbX,y=orbY;if(phase!=="day"){core="#ffe3a0";halo="#ff9d52"}const h=soft("halo",halo,.8,.25);
+    return C(x,y,r*4.2,h,`class="glow" ${wait(0)}`)+`<g class="rays" ${wait(0)} style="transform-origin:${x}px ${y}px;animation-delay:var(--t)">${Array.from({length:12},(_,i)=>`<path d="M${x} ${y}L${x-r*.22} ${y-r*(i%2?3.4:4.8)}L${x+r*.22} ${y-r*(i%2?3.4:4.8)}Z" fill="#fff" opacity=".16" transform="rotate(${i*30} ${x} ${y})"/>`).join("")}</g>`+C(x,y,r*1.7,h)+C(x,y,r,core)
+    +`<path d="M${x-r*5} ${y}Q${x} ${y-r*.16} ${x+r*5} ${y}Q${x} ${y+r*.16} ${x-r*5} ${y}Z" fill="#fff" opacity=".6"/>`
+    +[[2.6,.28,"#fff3b0"],[4,.5,"#a8e6ff"],[5.4,.18,"#ffc2e0"],[6.6,.75,"#c9b8ff"]].map(([m,z,c],i)=>C(x-r*m,y+r*m*.72,r*z,c,`class="glow" opacity=".28" ${wait(i)}`)).join("")};
+  const moon=(_x,_y,r)=>{if(!night&&k!=="space")return sun(_x,_y,r);const x=orbX,y=orbY;return C(x,y,r*3.4,soft("mhalo","#cfdcff",.35,.2),`class="glow" ${wait(0)}`)+C(x,y,r,grad("moon","#fdfbee","#d9d6c4"))+[[-.3,-.25,.22],[.25,.3,.16],[.35,-.35,.1],[-.15,.4,.1]].map(([a,b,c])=>C(x+a*r,y+b*r,c*r,"#b9b5a3",'opacity=".45"')).join("")};
+  /* anime look: cel-shaded clouds in three flat tones, strong colour, light flares and sparkles */
+  const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");
+  const cel=(list,c,shade)=>[[shade,0,0,1],[c,-2,-4,.93],[mix(c,"#ffffff",.6),-6,-9,.66]].map(([f,dx,dy,z])=>`<g fill="${f}">${list.map(([x,y,r])=>`<circle cx="${(x+dx*r/22).toFixed(1)}" cy="${(y+dy*r/22).toFixed(1)}" r="${(r*z).toFixed(1)}"/>`).join("")}</g>`).join("");
+  const puffs=(n,c,o)=>{const shade=mix(c,night?"#1b2257":"#6f8fd8",.38);return (y,z,dur,d)=>`<g class="drift" ${timed(dur,d)}><g transform="translate(0 ${y}) scale(${z})" opacity="${o}">${cel([[-40,8,15],[-20,0,22],[6,-8,28],[32,2,20],[50,10,13],[-4,8,20],[20,9,18]],c,shade)}</g></g>`};
+  const tower=(x,base,z,c,shade,o=1)=>`<g transform="translate(${x} ${base}) scale(${z})" opacity="${o}">${cel([[-70,0,26],[-40,-14,34],[-6,-44,40],[22,-70,30],[40,-34,38],[74,-8,30],[8,-10,46],[-18,-66,22],[104,6,20],[-98,8,20]],c,shade)}<rect x="-120" y="6" width="244" height="60" fill="${shade}"/></g>`;
+  const banks={lake:night?["#33427a","#1c285a",.8]:["#ffffff","#a9c8f2",1],mountains:["#ffffff","#a5c4f0",1],desert:["#ffd9b8","#f08f6e",.9],blossom:["#ffffff","#c4c8f4",1],beach:["#ffb49a","#c2608e",.9],nile:["#ffbd92","#b55f7e",.85],town:night?["#48468c","#2b2b6a",.75]:["#fff6f2","#d9bfe4",1],city:["#4a3f86","#2a2560",.8],winter:["#ffffff","#b6c6e4",.9]};
+  const sky=(...own)=>{const hours={dawn:["#4a5aa8","#d58ab0","#ffc9a0","#ffe9c8"],day:["#2f7fd6","#85c1ee","#eaf6fb"],dusk:["#2b2a6b","#8a4a86","#ee7b6c","#ffc37a"],night:["#050a24","#14214d","#3d5488"]};
+    const keep=k==="space"||(night&&["city","aurora"].includes(k))||(phase==="day"&&["lake","mountains","blossom","winter","town"].includes(k));
+    let s=`<rect width="600" height="260" fill="${grad("sky",...(keep?own:hours[phase]))}"/>`+(night&&k!=="space"?stars(70,140):"");const b=banks[k];if(b)s+=tower(150,196,.95,...b)+tower(392,202,.62,...b)+tower(575,190,1.15,...b);return s};
   const birds=(y,dur,d,c="#2d3d52")=>`<g class="drift" ${timed(dur,d)}><g transform="translate(0 ${y})" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round">${[[0,0,1],[20,8,.8],[-17,11,.7],[38,3,.6]].map(([x,dy,z],i)=>`<g transform="translate(${x} ${dy}) scale(${z})"><path class="flap" ${wait(i*.23)} d="M-7 0q3.5-6 7 0q3.5-6 7 0"/></g>`).join("")}</g></g>`;
   /* a pine: ragged tiers, darker on the side away from the light */
   const pine=(x,y,h,c,d)=>{let L="",R="";for(let i=1;i<=6;i++){const w=h*.052*i+h*.03,py=y-h+h*.13*i;L=`L${(x-w).toFixed(1)} ${(py+h*.05).toFixed(1)}L${(x-w*.4).toFixed(1)} ${py.toFixed(1)}`+L;R+=`L${(x+w).toFixed(1)} ${(py+h*.05).toFixed(1)}L${(x+w*.4).toFixed(1)} ${py.toFixed(1)}`}
     const back=[];for(let i=6;i>=1;i--){const w=h*.052*i+h*.03,py=y-h+h*.13*i;back.push(`L${(x-w).toFixed(1)} ${(py+h*.05).toFixed(1)}L${(x-w*.4).toFixed(1)} ${(py-h*.08).toFixed(1)}`)}
-    return `<g class="lean" ${wait(d)}><rect x="${x-h*.025}" y="${y-h*.2}" width="${h*.05}" height="${h*.22}" fill="#4a3322"/><path d="M${x} ${y-h}${R}L${x} ${y-h*.16}${back.join("")}Z" fill="${c}"/><path d="M${x} ${y-h}${R}L${x} ${y-h*.16}Z" fill="#000" opacity=".22"/></g>`};
+    return `<g class="lean" ${wait(d)}><rect x="${x-h*.025}" y="${y-h*.2}" width="${h*.05}" height="${h*.22}" fill="#4a3322"/><path d="M${x} ${y-h}${R}L${x} ${y-h*.16}${back.join("")}Z" fill="${c}" stroke="#1d2150" stroke-width=".9" stroke-linejoin="round"/><path d="M${x} ${y-h}${R}L${x} ${y-h*.16}Z" fill="#000" opacity=".22"/></g>`};
   const forest=(base,h,c,n,seed,foot=260)=>{let d=`M0 ${foot}V${base}`;for(let i=0;i<n;i++){const w=600/n,x=i*w,t=h*(.5+rnd(i+seed));d+=`L${(x+w*.2).toFixed(1)} ${(base-t*.35).toFixed(1)}L${(x+w*.5).toFixed(1)} ${(base-t).toFixed(1)}L${(x+w*.8).toFixed(1)} ${(base-t*.35).toFixed(1)}L${(x+w).toFixed(1)} ${base}`}return P(d+`V${foot}Z`,c)};
   const ripples=(c,top,bottom,n)=>Array.from({length:n},(_,i)=>{const t=i/(n-1),y=top+(bottom-top)*t*t+2;return `<path class="flow" ${timed(4+rnd(i)*5,i)} d="M${(-80-rnd(i+3)*40).toFixed(0)} ${y.toFixed(1)}${`q${5+t*5}-${1+t*2.5} ${10+t*10} 0t${10+t*10} 0m${(20-t*20).toFixed(0)} 0`.repeat(22)}" fill="none" stroke="${c}" stroke-width="${(.5+t).toFixed(2)}" stroke-linecap="round" opacity="${(.2+t*.25).toFixed(2)}"/>`}).join("");
-  const glints=(x,top,bottom,c)=>Array.from({length:26},(_,i)=>{const t=i/25,y=top+(bottom-top)*t+2;return E((x+(rnd(i)-.5)*(14+t*70)).toFixed(1),y.toFixed(1),(3+rnd(i+9)*(5+t*9)).toFixed(1),(.7+t).toFixed(1),c,`class="twinkle" ${wait((rnd(i+31)*3).toFixed(2))}`)}).join("");
+  const glints=(_x,top,bottom,c,x=orbX)=>Array.from({length:26},(_,i)=>{const t=i/25,y=top+(bottom-top)*t+2;return E((x+(rnd(i)-.5)*(14+t*70)).toFixed(1),y.toFixed(1),(3+rnd(i+9)*(5+t*9)).toFixed(1),(.7+t).toFixed(1),c,`class="twinkle" ${wait((rnd(i+31)*3).toFixed(2))}`)}).join("");
   const blades=(y,c,n,h=12,seed=0)=>Array.from({length:n},(_,i)=>{const x=(i+rnd(i+seed))*600/n,t=h*(.5+rnd(i+seed+50));return `<path class="lean" ${wait((x/90).toFixed(2))} d="M${x.toFixed(1)} ${y+rnd(i+5)*10}q-1-${(t*.6).toFixed(1)} -4-${t.toFixed(1)}q5 ${(t*.4).toFixed(1)} 5 ${(t*.8).toFixed(1)}q1-${(t*.7).toFixed(1)} 5-${(t*.9).toFixed(1)}q-3 ${(t*.5).toFixed(1)} -3 ${t.toFixed(1)}z" fill="${c}"/>`}).join("");
-  const sailboat=(sail,flag,hull)=>P("M330 214V142q40 38 40 68z",grad("sail","#fff",sail))+P("M326 212l-28-4q12-34 28-56z",flag)+`<path d="M328 216V138" stroke="#4a2f1e" stroke-width="2"/>`+P("M294 214h80l-14 14h-52z",hull)+P("M294 214h80l-3 4h-74z","#d8c0a0");
+  const sailboat=(sail,flag,hull)=>P("M330 214V142q40 38 40 68z",grad("sail","#fff",sail),'stroke="#1d2150" stroke-width=".9" stroke-linejoin="round"')+P("M326 212l-28-4q12-34 28-56z",flag,'stroke="#1d2150" stroke-width=".9" stroke-linejoin="round"')+`<path d="M328 216V138" stroke="#4a2f1e" stroke-width="2"/>`+P("M294 214h80l-14 14h-52z",hull,'stroke="#1d2150" stroke-width=".9" stroke-linejoin="round"')+P("M294 214h80l-3 4h-74z","#d8c0a0");
   let body="";
   if(k==="lake"){
     const far=night?["#1a2750","#243560"]:["#9dbbd6","#7fa2c2"],cl=puffs("cl",night?"#8e9cc8":"#ffffff",night?.28:1);
@@ -858,9 +878,9 @@ function art(k,night){
   if(k==="town"){
     const cl=puffs("cl",night?"#8f8fd0":"#ffffff",night?.25:.95),lit=night?"#ffd27a":"#dcebf5",ink=night?"#141640":"#8a6a72";
     const tree=(x,y,r,c,d)=>`<g class="lean" ${wait(d)}><path d="M${x-1.6} ${y}v-${r*1.1}h3.2v${r*1.1}z" fill="${night?"#2a1c30":"#7a5340"}"/>${[[0,-r*1.7,r],[-r*.65,-r*1.2,r*.75],[r*.65,-r*1.25,r*.72],[0,-r*1.05,r*.8]].map(([a,b,q])=>C(x+a,y+b,q,c)).join("")}${Array.from({length:22},(_,i)=>C((x+(rnd(i+x)-.5)*r*1.9).toFixed(1),(y-r*1.45+(rnd(i+x+40)-.5)*r*1.6).toFixed(1),1.6,i%2?"#fff":"#6b1e2e",`opacity="${night?.12:.22}"`)).join("")}</g>`;
-    const house=(x,w,h,wall,roof,n,shop)=>{const y=232-h;let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/><rect x="${x+w*.72}" y="${y}" width="${w*.28}" height="${h}" fill="#000" opacity=".07"/>`;
-      if(n%3===1)s+=P(`M${x-2} ${y}L${x+w/2} ${y-26}L${x+w+2} ${y}Z`,roof)+C(x+w/2,y-9,4.5,lit,`stroke="#fff" stroke-width="1.4"`);
-      else s+=P(`M${x-2} ${y}L${x+5} ${y-20}H${x+w-5}L${x+w+2} ${y}Z`,roof)+[.3,.7].map(f=>P(`M${x+w*f-5} ${y-4}v-9q5-7 10 0v9z`,"#fff")+P(`M${x+w*f-3} ${y-4}v-8q3-4 6 0v8z`,lit)).join("")+`<rect x="${x+w-13}" y="${y-29}" width="6" height="11" fill="${roof}"/>`;
+    const house=(x,w,h,wall,roof,n,shop)=>{const y=232-h;let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}" stroke="#1d2150" stroke-width=".9" stroke-linejoin="round"/><rect x="${x+w*.72}" y="${y}" width="${w*.28}" height="${h}" fill="#000" opacity=".07"/>`;
+      if(n%3===1)s+=P(`M${x-2} ${y}L${x+w/2} ${y-26}L${x+w+2} ${y}Z`,roof,'stroke="#1d2150" stroke-width=".9" stroke-linejoin="round"')+C(x+w/2,y-9,4.5,lit,`stroke="#fff" stroke-width="1.4"`);
+      else s+=P(`M${x-2} ${y}L${x+5} ${y-20}H${x+w-5}L${x+w+2} ${y}Z`,roof,'stroke="#1d2150" stroke-width=".9" stroke-linejoin="round"')+[.3,.7].map(f=>P(`M${x+w*f-5} ${y-4}v-9q5-7 10 0v9z`,"#fff")+P(`M${x+w*f-3} ${y-4}v-8q3-4 6 0v8z`,lit)).join("")+`<rect x="${x+w-13}" y="${y-29}" width="6" height="11" fill="${roof}"/>`;
       s+=`<rect x="${x-2}" y="${y-1}" width="${w+4}" height="3.5" fill="#fff" opacity="${night?.35:.9}"/>`;
       const cols=w>46?3:2;for(let r=0;r<Math.floor((h-34)/22);r++)for(let c=0;c<cols;c++){const wx=x+(c+.5)*w/cols-4.5,wy=y+9+r*22,on=rnd(n*31+r*7+c)>.3;
         s+=`<rect x="${(wx-1.5).toFixed(1)}" y="${wy-1.5}" width="12" height="17" rx="1" fill="#fff" opacity="${night?.4:.95}"/><rect x="${wx.toFixed(1)}" y="${wy}" width="9" height="14" fill="${night&&!on?"#2b2f66":lit}"${night&&on&&rnd(n+r*3+c)>.75?` class="flicker" ${wait(n+r+c)}`:""}/><path d="M${(wx+4.5).toFixed(1)} ${wy}v14M${wx.toFixed(1)} ${wy+6}h9" stroke="${ink}" stroke-width=".6" opacity=".6"/>`}
@@ -887,8 +907,18 @@ function art(k,night){
     +[100,190,304,406,450].map(lamp).join("")+walker("#c9566b",70,20,244)+walker("#4f86a8",95,64,242)+bike
     +Array.from({length:16},(_,i)=>E((40+rnd(i)*560).toFixed(0),(150+rnd(i+3)*60).toFixed(0),3,1.8,["#e98a5a","#f3b95f","#f0a9bc"][i%3],`class="petal" ${wait((i*.83).toFixed(2))}`)).join("");
   }
+  /* stronger colour everywhere, then the sparkles on top */
+  const lights=["#ffd67a","#ffd27a","#ffcf72","#ffd86b","#ffe7a8","#ffe9b0","#bfe3ff"];
+  const blend=(text,to,t)=>t?text.replace(/#[0-9a-f]{6}(?![0-9a-z-])/gi,h=>lights.includes(h)?h:mix(h,to,t)):text;
+  let tint=phase==="dawn"?["#e9879c",.14]:phase==="dusk"?["#8a3f6a",.2]:night&&!["lake","town","city","space","aurora"].includes(k)?["#0f1740",.56]:["#000000",0];
+  if(!night&&["city","aurora"].includes(k)){tint=["#a9c4ec",phase==="day"?.5:.26];if(phase==="day"&&k==="city")body=body.replace(/#ffd67a|#ffcf72/g,"#a8cdf0")}
+  if(phase!=="day"||["city","aurora"].includes(k)){body=blend(body,tint[0],tint[1]);defs.forEach((d,i)=>{if(!/-(sky|halo|mhalo|moon|lamp|neb1|neb2|smoke)"/.test(d))defs[i]=blend(d,tint[0],tint[1])})}
+  body=body.replace(/#[0-9a-f]{6}(?![0-9a-z-])/gi,h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),m=(Math.max(...v)+Math.min(...v))/2;return "#"+v.map(x=>Math.max(0,Math.min(255,Math.round(m+(x-m)*1.28))).toString(16).padStart(2,"0")).join("")});
+  if(body)body+=Array.from({length:14},(_,i)=>{const x=(30+rnd(i+501)*540).toFixed(0),y=(90+rnd(i+502)*150).toFixed(0),r=3+rnd(i+503)*4;return `<path class="twinkle" ${wait((i*.53).toFixed(2))} d="M${x} ${y-r}Q${x} ${y} ${+x+r} ${y}Q${x} ${y} ${x} ${+y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff"/>`}).join("")
+    +(night||k==="space"?[0,1].map(i=>`<g class="shoot" style="animation-delay:calc(var(--t) - ${i*3.4}s)"><path d="M0 0l46-19" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle r="2.2" fill="#fff"/></g>`).join(""):"");
   return body?`<svg class="film" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--t:-${(Date.now()/1000%3600).toFixed(2)}s"><defs>${defs.join("")}</defs>${body}</svg>`:art("town",night);
 }
+setInterval(()=>{const old=document.querySelector(".hero:not(.pic)>svg.film");if(!old||document.hidden)return;const k=S().scene||"town";old.parentNode.classList.toggle("night",!lightSky(k));old.outerHTML=art(k)},60000);
 function sceneForm(){
   const cur=S().pic?"":S().scene||"town";
   dlg.innerHTML=`<h2>${t("picture")}</h2><div class="scenes">${SCENES.map(k=>`<button class="${k===cur?"on":""}" data-s="${k}"><span class="art">${art(k,false)}</span><span class="nm">${t("s_"+k)}</span></button>`).join("")}</div><div class="seg">${canPhoto()&&assets?`<button class="btn" id="sp">${t("choose")}</button>`:""}<button class="btn pri" id="sx">${t("close")}</button></div>`;
@@ -913,7 +943,7 @@ function habitsPage(){
   const best=Math.max(0,...ids.map(streak)),w=dayDoc(day).water||0;
   const dd=dayDoc(day);
   return widgets([
-  ["hero",12,`<section class="hero ${s.pic?"pic":DARK.includes(s.scene)||(night&&["town","lake"].includes(s.scene||"town"))?"night":""}">${s.pic?`<img alt="" src="/_blob/${esc(s.pic)}">`:art(s.scene||"town",night)}${arr?`<button class="pick" data-a="scenes">${t("picture")}</button>`:""}<div class="in">
+  ["hero",12,`<section class="hero ${s.pic?"pic":lightSky(s.scene||"town")?"":"night"}">${s.pic?`<img alt="" src="/_blob/${esc(s.pic)}">`:art(s.scene||"town",night)}${arr?`<button class="pick" data-a="scenes">${t("picture")}</button>`:""}<div class="in">
   <h1 class="tip" dir="auto">${TIPS[Math.floor(Date.parse(day)/864e5)%TIPS.length][s.lang==="ar"?1:0]}</h1><div>${d.toLocaleDateString(locale(),{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div>
   <div class="chips"><span class="chip">${icon("check")} ${n} / ${ids.length} ${t("done")}</span><span class="chip">${icon("fire")} ${best}</span>${count?`<span class="chip">${icon("clock")} ${count}</span>`:""}</div></div></section>
   <div class="days"><button class="btn" data-a="day" data-v="-1" aria-label="previous day">${s.lang==="ar"?"→":"←"}</button><button class="btn" data-a="day" data-v="0">${t("today")}</button><button class="btn" data-a="day" data-v="1" aria-label="next day">${s.lang==="ar"?"←":"→"}</button></div>`],
