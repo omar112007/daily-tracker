@@ -479,14 +479,23 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 .tumbler .shell{fill:rgba(255,255,255,.18);stroke:none}
 .tumbler .rim{fill:none;stroke:#3d8fe0;stroke-width:3;stroke-linejoin:round}
 .tumbler .shine{stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.55;fill:none}
-.tumbler .wave{fill:#4aa3ff;stroke:none;animation:wave 2.4s linear infinite}
-.tumbler .level.moving{animation:fill .9s cubic-bezier(.37,0,.18,1) both}
-.tumbler .drip{fill:#4aa3ff;stroke:none;opacity:0;animation:drip .5s cubic-bezier(.5,0,1,1) both}
-.tumbler .ripple{fill:none;stroke:#fff;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center;animation:ripple .8s ease-out both}
-@keyframes fill{from{transform:translateY(var(--from))}to{transform:translateY(var(--to))}}
-@keyframes wave{to{transform:translateX(-40px)}}
+.tumbler .wave{fill:url(#deep);stroke:none;animation:wave 2.3s linear infinite}
+.tumbler .wave.back{fill:#8fd0ff;opacity:.6;animation:waveback 3.7s linear infinite}
+.tumbler .crest{fill:none;stroke:#d9f1ff;stroke-width:1.4;opacity:.85;animation:wave 2.3s linear infinite}
+.tumbler .level.moving{animation:fill 1.8s both}
+.tumbler .bubble{fill:rgba(255,255,255,.55);stroke:none;opacity:0;animation:bubble linear infinite}
+.tumbler .drip{fill:#52aaff;stroke:none;opacity:0;animation:drip .46s cubic-bezier(.55,0,1,.6) both}
+.tumbler .splash{fill:#7cc6ff;stroke:none;opacity:0;transform-box:fill-box;animation:splash .55s both}
+.tumbler .ripple{fill:none;stroke:#e6f6ff;stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:ripple .9s cubic-bezier(.2,.6,.4,1) both}
+.tumbler .lip{fill:none;stroke:#fff;stroke-width:1.5;opacity:.8}
+.tumbler .shine.thin{stroke-width:2;opacity:.4}
+@keyframes fill{0%{transform:translateY(var(--from));animation-timing-function:cubic-bezier(.33,0,.4,1)}55%{transform:translateY(calc(var(--to) - (var(--from) - var(--to))*.16));animation-timing-function:ease-in-out}75%{transform:translateY(calc(var(--to) + (var(--from) - var(--to))*.07));animation-timing-function:ease-in-out}90%{transform:translateY(calc(var(--to) - (var(--from) - var(--to))*.02))}100%{transform:translateY(var(--to))}}
+@keyframes wave{to{transform:translateX(-60px)}}
+@keyframes waveback{from{transform:translateX(-60px)}to{transform:translateX(0)}}
+@keyframes bubble{from{transform:translateY(0);opacity:0}20%,80%{opacity:1}to{transform:translateY(var(--rise));opacity:0}}
 @keyframes drip{from{transform:translateY(0);opacity:1}99%{opacity:1}to{transform:translateY(var(--hit));opacity:0}}
-@keyframes ripple{from{transform:scale(.2);opacity:.9}to{transform:scale(1.5);opacity:0}}
+@keyframes splash{0%{transform:translate(0,0);opacity:0;animation-timing-function:cubic-bezier(.2,.7,.5,1)}1%{opacity:1}55%{transform:translate(calc(var(--dx)*.6),var(--dy));opacity:1;animation-timing-function:cubic-bezier(.5,0,.8,.4)}100%{transform:translate(var(--dx),2px);opacity:0}}
+@keyframes ripple{from{transform:scale(.15);opacity:1}to{transform:scale(1.6);opacity:0}}
 /* the board keeps its photos in their own layer, so the side bar and dialogs stay on top */
 .board{isolation:isolate;z-index:0}
 .photo{width:min(200px,46%)}
@@ -1028,15 +1037,23 @@ const EMO={"⏰":"wake","📚":"study","🥗":"eat","📵":"screen","🧹":"clea
 const tile=(inner,g)=>`<span class="gl" data-g="${g}">${inner}</span>`;
 const icon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[k]}"/></svg>`;
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-/* a cup that fills as you drink; the times are kept so a redraw carries the pour on instead of restarting it */
+/* a cup that fills as you drink; the times are kept so a redraw carries the movement on instead of restarting it */
 let pour=null;
 function tumbler(w,goal,key){
   const y=104-92*Math.min(1,w/goal),now=Date.now();
   if(!pour||pour.key!==key)pour={key,from:y,to:y,at:0};
   else if(pour.to!==y)pour={key,from:pour.to,to:y,at:now};
-  const age=now-pour.at,on=age<1500,up=pour.to<pour.from,wait=up?450:0,shape="M9 8H71L63 101Q62.5 106 57 106H23Q17.5 106 17 101Z";
-  const wave="M-40 0q10-5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0V112H-40Z";
-  return `<button class="tumbler" data-a="cup" data-v="1" data-id="water" aria-label="${t("water")} +1"><svg viewBox="0 0 80 112" aria-hidden="true"><clipPath id="cupin"><path d="${shape}"/></clipPath><path class="shell" d="${shape}"/><g clip-path="url(#cupin)"><g class="level${on?" moving":""}" style="--from:${pour.from}px;--to:${pour.to}px;transform:translateY(${pour.to}px);animation-delay:${wait-age}ms"><path class="wave" d="${wave}"/></g>${on&&up?[0,170,340].map((d,i)=>`<path class="drip" d="M${[40,36,44][i]} -7c3 5 5 7.500 5 10a5 5 0 0 1-10 0c0-2.500 2-5 5-10Z" style="--hit:${pour.to}px;animation-delay:${d-age}ms"/>`).join("")+`<ellipse class="ripple" cx="40" cy="${pour.to}" rx="18" ry="4" style="animation-delay:${wait-age}ms"/>`:""}</g><path class="rim" d="${shape}"/><path class="shine" d="M19 18L25 92"/></svg></button>`;
+  const age=now-pour.at,on=age<2600,up=pour.to<pour.from,wait=up?420:0,shape="M9 8H71L63 101Q62.5 106 57 106H23Q17.5 106 17 101Z";
+  /* one long smooth swell, repeating every 60 units */
+  const swell=a=>`M-60 0Q-45 ${-a} -30 0T0 0T30 0T60 0T90 0T120 0T150 0`,body=a=>swell(a)+"V120H-60Z";
+  const run=(ms,more=0)=>`animation-delay:${more-(now%ms)}ms`;
+  const bubbles=w?[[27,2.6,0,2600],[45,1.6,900,3100],[54,2,1700,2300]].map(([x,r,d,ms])=>`<circle class="bubble" cx="${x}" cy="103" r="${r}" style="--rise:${Math.min(0,pour.to-100)}px;animation-duration:${ms}ms;animation-delay:${-((now+d)%ms)}ms"/>`).join(""):"";
+  const drops=on&&up?[[40,0],[38,130],[42,250]].map(([x,d])=>`<path class="drip" d="M${x} -12c1.500 5 4.500 9 4.500 13a4.500 4.500 0 0 1-9 0c0-4 3-8 4.500-13Z" style="--hit:${pour.from}px;animation-delay:${d-age}ms"/>`).join("")
+    +[[-13,-16],[-7,-24],[8,-22],[14,-13]].map(([dx,dy])=>`<circle class="splash" cx="40" cy="${pour.from}" r="2" style="--dx:${dx}px;--dy:${dy}px;animation-delay:${430-age}ms"/>`).join("")
+    +[0,190].map(d=>`<ellipse class="ripple" cx="40" cy="${pour.to}" rx="19" ry="4" style="animation-delay:${wait+d-age}ms"/>`).join(""):"";
+  return `<button class="tumbler" data-a="cup" data-v="1" data-id="water" aria-label="${t("water")} +1"><svg viewBox="0 0 80 112" aria-hidden="true"><defs><clipPath id="cupin"><path d="${shape}"/></clipPath><linearGradient id="deep" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#7cc6ff"/><stop offset=".25" stop-color="#48a4fb"/><stop offset="1" stop-color="#1c67cf"/></linearGradient></defs>
+  <path class="shell" d="${shape}"/><g clip-path="url(#cupin)">${w||on?`<g class="level${on?" moving":""}" style="--from:${pour.from}px;--to:${pour.to}px;transform:translateY(${pour.to}px);animation-delay:${wait-age}ms"><path class="wave back" d="${body(5)}" style="${run(3700)}"/><path class="wave" d="${body(4)}" style="${run(2300)}"/><path class="crest" d="${swell(4)}" style="${run(2300)}"/></g>`:""}${bubbles}${drops}</g>
+  <ellipse class="lip" cx="40" cy="8" rx="31" ry="2.500"/><path class="rim" d="${shape}"/><path class="shine" d="M18 18L24 92"/><path class="shine thin" d="M62 20L58 70"/></svg></button>`;
 }
 let lastPage=null;
 function rise(){
