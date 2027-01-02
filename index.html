@@ -561,6 +561,11 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 /* no work for a picture that is scrolled away, and the small previews hold still */
 .hero{content-visibility:auto}
 .scenes .film *{animation-play-state:paused!important}
+/* a soft wash behind the words so a busy picture stays readable */
+.hero:not(.pic) .in{background:radial-gradient(60% 120% at 0 0,rgba(255,255,255,.7),rgba(255,255,255,.35) 55%,transparent);min-height:inherit}
+.hero.night .in{background:radial-gradient(60% 120% at 0 0,rgba(5,8,36,.65),rgba(5,8,36,.3) 55%,transparent)!important}
+html[dir=rtl] .hero:not(.pic) .in{background:radial-gradient(60% 120% at 100% 0,rgba(255,255,255,.7),rgba(255,255,255,.35) 55%,transparent)}
+html[dir=rtl] .hero.night .in{background:radial-gradient(60% 120% at 100% 0,rgba(5,8,36,.65),rgba(5,8,36,.3) 55%,transparent)!important}
 </style>
 
 
@@ -593,7 +598,7 @@ prayers:["Prayers","الصلوات"],fajr:["Fajr","الفجر"],dhuhr:["Dhuhr","
 water:["Water","المية"],tapCup:["Tap the cup each time you drink one","دوس على الكوباية كل ما تشرب"],undo:["Remove one cup","شيل كوباية"],cups:["cups","كوباية"],
 daily:["Daily habits","عادات اليوم"],arrange:["Move cards","حرّك الكروت"],finish:["Finish moving","خلصت"],add:["Add","إضافة"],notYet:["Not yet","لسه"],
 h_wake:["Wake up at 6 AM","الصحيان ٦ الصبح"],h_study:["Study 2+ hours","مذاكرة ساعتين أو أكتر"],h_eat:["Eat healthy","أكل صحي"],h_screen:["Screen time under 3 hours","الشاشة أقل من ٣ ساعات"],h_clean:["Clean the room","ترتيب الأوضة"],h_prep:["Prepare for tomorrow","التجهيز لبكرة"],h_coffee:["Only one cup of coffee","كوباية قهوة واحدة بس"],
-picture:["Change picture","غيّر الصورة"],s_beach:["Beach","الشط"],s_nile:["Nile","النيل"],s_aurora:["Northern lights","الشفق القطبي"],s_winter:["Winter","الشتا"],s_lake:["Lake","البحيرة"],s_mountains:["Mountains","الجبال"],s_desert:["Desert","الصحرا"],s_city:["City night","المدينة بالليل"],s_space:["Space","الفضا"],s_blossom:["Blossom","الربيع"],avgDone:["average done","متوسط الإنجاز"],daysTracked:["days tracked","يوم متسجل"],report:["My month report","تقرير الشهر"],savedMonth:["Saved this month","حوشت الشهر ده"],haveNow:["Money I have","الفلوس اللي معايا"],closer:["Closer to your goals","قربت من أهدافك قد إيه"],thisMonth:["This month","الشهر ده"],left:["Left","فاضل"],best:["Strongest habit","أقوى عادة"],weak:["Needs work","محتاجة شغل"],inGoals:["Saved for goals","متحوش للأهداف"],monthMail:["Monthly progress email","إيميل التقدم الشهري"],on:["On","شغال"],off:["Off","مقفول"],mailNote:["Sent to your account email on the 1st of each month.","بيتبعت على إيميل حسابك أول كل شهر."],planner:["Planner","المخطط"],quickPh:["Type it like you say it: dentist tue 4pm","اكتبها زي ما بتقولها: دكتور التلات 4م"],allDay:["All day","طول اليوم"],planHint:["Drag a plan to move it, pull its bottom edge to change how long it is, or tap an empty hour to add one.","اسحب الخطة عشان تنقلها، وشد طرفها اللي تحت عشان تغيّر مدتها، أو دوس على ساعة فاضية عشان تضيف."],k_work:["Work","شغل"],k_family:["Family","العيلة"],k_health:["Health","صحة"],k_friends:["Friends","أصحاب"],k_study:["Study","مذاكرة"],group:["Group","المجموعة"],howLong:["How long","المدة"],repeats:["Repeat","التكرار"],never:["Never","مرة واحدة"],daily_r:["Every day","كل يوم"],weekly_r:["Every week","كل أسبوع"],cheer1:["Nice one! 🌱","عاش! 🌱"],cheer2:["Keep going 💪","كمّل 💪"],cheer3:["Your flower bloomed 🌸","وردتك فتحت 🌸"],allDone:["Everything done today! 🎉","خلصت كل حاجة النهارده! 🎉"],prayed:["May it be accepted 🤲","تقبّل الله 🤲"],
+picture:["Change picture","غيّر الصورة"],s_town:["Town","البلد"],s_beach:["Beach","الشط"],s_nile:["Nile","النيل"],s_aurora:["Northern lights","الشفق القطبي"],s_winter:["Winter","الشتا"],s_lake:["Lake","البحيرة"],s_mountains:["Mountains","الجبال"],s_desert:["Desert","الصحرا"],s_city:["City night","المدينة بالليل"],s_space:["Space","الفضا"],s_blossom:["Blossom","الربيع"],avgDone:["average done","متوسط الإنجاز"],daysTracked:["days tracked","يوم متسجل"],report:["My month report","تقرير الشهر"],savedMonth:["Saved this month","حوشت الشهر ده"],haveNow:["Money I have","الفلوس اللي معايا"],closer:["Closer to your goals","قربت من أهدافك قد إيه"],thisMonth:["This month","الشهر ده"],left:["Left","فاضل"],best:["Strongest habit","أقوى عادة"],weak:["Needs work","محتاجة شغل"],inGoals:["Saved for goals","متحوش للأهداف"],monthMail:["Monthly progress email","إيميل التقدم الشهري"],on:["On","شغال"],off:["Off","مقفول"],mailNote:["Sent to your account email on the 1st of each month.","بيتبعت على إيميل حسابك أول كل شهر."],planner:["Planner","المخطط"],quickPh:["Type it like you say it: dentist tue 4pm","اكتبها زي ما بتقولها: دكتور التلات 4م"],allDay:["All day","طول اليوم"],planHint:["Drag a plan to move it, pull its bottom edge to change how long it is, or tap an empty hour to add one.","اسحب الخطة عشان تنقلها، وشد طرفها اللي تحت عشان تغيّر مدتها، أو دوس على ساعة فاضية عشان تضيف."],k_work:["Work","شغل"],k_family:["Family","العيلة"],k_health:["Health","صحة"],k_friends:["Friends","أصحاب"],k_study:["Study","مذاكرة"],group:["Group","المجموعة"],howLong:["How long","المدة"],repeats:["Repeat","التكرار"],never:["Never","مرة واحدة"],daily_r:["Every day","كل يوم"],weekly_r:["Every week","كل أسبوع"],cheer1:["Nice one! 🌱","عاش! 🌱"],cheer2:["Keep going 💪","كمّل 💪"],cheer3:["Your flower bloomed 🌸","وردتك فتحت 🌸"],allDone:["Everything done today! 🎉","خلصت كل حاجة النهارده! 🎉"],prayed:["May it be accepted 🤲","تقبّل الله 🤲"],
 balance:["Balance","الرصيد"],income:["Income","الدخل"],outcome:["Spending","المصروف"],addIn:["+ Income","+ دخل"],addOut:["− Spending","− مصروف"],month:["This month","الشهر ده"],
 yearGoal:["Goal before 2027 ends","هدف قبل ما ٢٠٢٧ تخلص"],saved:["saved","اتحوّش"],of:["of","من"],perMonth:["to save per month","محتاج تحوّش كل شهر"],addSave:["Add savings","ضيف تحويش"],goals:["Saving goals","أهداف التحويش"],
 debts:["Money I owe","اللي عليّا"],bills:["Monthly payments","الدفعات الشهرية"],history:["Recent transactions","آخر المعاملات"],pay:["Pay","ادفع"],paid:["Paid","اتدفع"],left:["left","فاضل"],dueDay:["Due on day","ميعادها يوم"],
@@ -716,7 +721,7 @@ const dayDoc=d=>data.days[d]||{done:{},water:0};
 const isDone=(d,id)=>id==="water"?dayDoc(d).water>=S().water:!!dayDoc(d).done[id];
 const allIds=()=>[...PR.map(p=>p[0]),"water",...habits().map(h=>h.id)];
 function streak(id){let n=0;const d=new Date(day+"T12:00");if(!isDone(ymd(d),id))d.setDate(d.getDate()-1);while(isDone(ymd(d),id)){n++;d.setDate(d.getDate()-1)}return n}
-const SCENES=["lake","mountains","desert","city","space","blossom","beach","nile","aurora","winter"],DARK=["city","space","beach","nile","aurora"];
+const SCENES=["town","lake","mountains","desert","city","space","blossom","beach","nile","aurora","winter"],DARK=["city","space","beach","nile","aurora"];
 function art(k,night){
   const id=k+(night?"n":""),defs=[];
   const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,E=(x,y,rx,ry,f,e="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
@@ -850,10 +855,42 @@ function art(k,night){
     +[[34,232,70,0],[62,240,50,1],[100,236,36,2],[520,236,48,3],[552,244,78,4],[584,238,44,5]].map(([x,y,h,d])=>pine(x,y,h,"#2d5048",d)+P(`M${x} ${y-h}l${h*.11} ${h*.2}q-${h*.11}-${h*.05}-${h*.22} 0z`,"#fff")).join("")
     +Array.from({length:90},(_,i)=>C((rnd(i)*640).toFixed(0),0,(.8+rnd(i+2)*1.8).toFixed(1),"#fff",`class="snow" ${timed(6+rnd(i+4)*7,(rnd(i+6)*13).toFixed(2))}`)).join("");
   }
-  return body?`<svg class="film" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--t:-${(Date.now()/1000%3600).toFixed(2)}s"><defs>${defs.join("")}</defs>${body}</svg>`:art("lake",night);
+  if(k==="town"){
+    const cl=puffs("cl",night?"#8f8fd0":"#ffffff",night?.25:.95),lit=night?"#ffd27a":"#dcebf5",ink=night?"#141640":"#8a6a72";
+    const tree=(x,y,r,c,d)=>`<g class="lean" ${wait(d)}><path d="M${x-1.6} ${y}v-${r*1.1}h3.2v${r*1.1}z" fill="${night?"#2a1c30":"#7a5340"}"/>${[[0,-r*1.7,r],[-r*.65,-r*1.2,r*.75],[r*.65,-r*1.25,r*.72],[0,-r*1.05,r*.8]].map(([a,b,q])=>C(x+a,y+b,q,c)).join("")}${Array.from({length:22},(_,i)=>C((x+(rnd(i+x)-.5)*r*1.9).toFixed(1),(y-r*1.45+(rnd(i+x+40)-.5)*r*1.6).toFixed(1),1.6,i%2?"#fff":"#6b1e2e",`opacity="${night?.12:.22}"`)).join("")}</g>`;
+    const house=(x,w,h,wall,roof,n,shop)=>{const y=232-h;let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${wall}"/><rect x="${x+w*.72}" y="${y}" width="${w*.28}" height="${h}" fill="#000" opacity=".07"/>`;
+      if(n%3===1)s+=P(`M${x-2} ${y}L${x+w/2} ${y-26}L${x+w+2} ${y}Z`,roof)+C(x+w/2,y-9,4.5,lit,`stroke="#fff" stroke-width="1.4"`);
+      else s+=P(`M${x-2} ${y}L${x+5} ${y-20}H${x+w-5}L${x+w+2} ${y}Z`,roof)+[.3,.7].map(f=>P(`M${x+w*f-5} ${y-4}v-9q5-7 10 0v9z`,"#fff")+P(`M${x+w*f-3} ${y-4}v-8q3-4 6 0v8z`,lit)).join("")+`<rect x="${x+w-13}" y="${y-29}" width="6" height="11" fill="${roof}"/>`;
+      s+=`<rect x="${x-2}" y="${y-1}" width="${w+4}" height="3.5" fill="#fff" opacity="${night?.35:.9}"/>`;
+      const cols=w>46?3:2;for(let r=0;r<Math.floor((h-34)/22);r++)for(let c=0;c<cols;c++){const wx=x+(c+.5)*w/cols-4.5,wy=y+9+r*22,on=rnd(n*31+r*7+c)>.3;
+        s+=`<rect x="${(wx-1.5).toFixed(1)}" y="${wy-1.5}" width="12" height="17" rx="1" fill="#fff" opacity="${night?.4:.95}"/><rect x="${wx.toFixed(1)}" y="${wy}" width="9" height="14" fill="${night&&!on?"#2b2f66":lit}"${night&&on&&rnd(n+r*3+c)>.75?` class="flicker" ${wait(n+r+c)}`:""}/><path d="M${(wx+4.5).toFixed(1)} ${wy}v14M${wx.toFixed(1)} ${wy+6}h9" stroke="${ink}" stroke-width=".6" opacity=".6"/>`}
+      if(shop)s+=`<rect x="${x+4}" y="212" width="${w-22}" height="17" fill="${lit}" stroke="#fff" stroke-width="1.5"/>`+P(`M${x} 203h${w}l3 9h-${w+6}z`,shop)+Array.from({length:Math.floor(w/10)},(_,i)=>P(`M${x+5+i*10} 203h5l.5 9h-5.5z`,"#fff",'opacity=".7"')).join("");
+      s+=`<rect x="${x+w-15}" y="214" width="10" height="18" rx="4" fill="${roof}"/>`+C(x+w-7.5,224,.9,"#ffe9b0");
+      return s+(night?`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1a1c5c" opacity=".3"/>`:"")};
+    const lamp=x=>`<path d="M${x} 240v-34" stroke="${night?"#0d0e26":"#4a4458"}" stroke-width="2"/>`+(night?C(x,204,16,soft("lamp","#ffd27a",.75,.25),`class="glow" ${wait(x%5)}`):"")+C(x,205,3.6,night?"#ffe7a8":"#f4efe2",'stroke="#4a4458" stroke-width="1"');
+    const walker=(c,dur,d,y)=>`<g class="drift" ${timed(dur,d)}><g transform="translate(0 ${y})">${C(0,-17,3,"#e8b897")}<path d="M-3.5 -14h7l1.5 9h-10z" fill="${c}"/><path d="M-2 -5l-2 7M2 -5l2 7" stroke="#2c2a44" stroke-width="1.8" stroke-linecap="round"/></g></g>`;
+    const wheel=x=>`<circle cx="${x}" cy="0" r="6.5" fill="none" stroke="${night?"#c9c6e8":"#3a3550"}" stroke-width="1.4"/>`;
+    const bike=`<g class="drift" ${timed(36,9)}><g transform="translate(0 244)">${wheel(-10)}${wheel(10)}<path d="M-10 0L-3-8H6L10 0M-3-8L1 0H-10M6-8l-2-5h4" fill="none" stroke="#d9564a" stroke-width="1.6"/><path d="M-3-9L0-19L6-13" fill="none" stroke="#3f6fa8" stroke-width="3.2" stroke-linecap="round"/>${C(1,-23,3.4,"#e8b897")}</g></g>`;
+    const H=[[-4,50,78,"#b9a3cf","#6c5a8c",0],[48,56,104,"#9ed3d6","#4d7f92",2],[112,46,62,"#f3d3b0","#a8695a",1,"#d9697a"],[196,58,108,"#d9b8d8","#75628f",3],[256,50,86,"#f0b3ac","#9a5560",5,"#5b9a8f"],[310,44,70,"#f6dca6","#8a6a8a",4],[357,52,96,"#eec1cd","#7d5a78",6,"#e0935a"],[412,48,72,"#b7dcc4","#56806e",7]];
+    body=sky(...(night?["#0e1142","#262a72","#6a5a9c"]:["#a9cdee","#f3dbe0","#fdeedd"]))
+    +(night?stars(80,130)+moon(520,110,14):sun(520,116,18,"#fff6d8","#ffd9a0"))
+    +cl(100,.9,130,30)+cl(126,.55,170,120)+birds(112,46,20,night?"#aab0e0":"#6a5a78")
+    +P("M0 190Q90 130 190 168T390 150T600 140V260H0z",grad("h1",...(night?["#343a80","#262a62"]:["#c3c8e2","#d9cfe0"])))
+    +P("M0 204Q120 166 260 190T600 172V260H0z",grad("h2",...(night?["#262b66","#1a1e4c"]:["#b9cfb4","#a9bf9c"])))
+    +[[182,214,13,"#e98a5a"],[408,214,14,"#f0a9bc"],[470,212,16,"#e2724f"],[500,206,11,"#f3b95f"],[578,208,17,"#e98a5a"],[12,214,15,"#f0a9bc"]].map(([x,y,r,c],i)=>tree(x,y,r,c,i)).join("")
+    +H.map(a=>house(...a)).join("")
+    +P("M455 232Q520 224 600 230V260H455z",grad("rv",...(night?["#33418c","#141b4a"]:["#bfe2ee","#6fa9c8"])))
+    +ripples(night?"#b7c2ff":"#ffffff",236,256,5)
+    +P("M0 230H468V240H0z",night?"#474575":"#e7d5cc")+P("M0 240H468L490 260H0z",grad("road",...(night?["#2d2d58","#1c1c3e"]:["#c9b6b8","#b29ea6"])))
+    +P("M452 238Q515 196 578 238L578 248Q556 226 538 248H526Q515 222 504 248H492Q474 226 452 248Z",night?"#6b648f":"#e4cdbf")+`<path d="M452 233Q515 191 578 233" fill="none" stroke="${night?"#9b93bd":"#b58f85"}" stroke-width="2.4"/>`+[468,484,500,515,530,546,562].map(x=>{const u=(x-452)/126,y=(1-u)*(1-u)*233+2*(1-u)*u*191+u*u*233;return `<path d="M${x} ${y.toFixed(1)}v8" stroke="${night?"#9b93bd":"#b58f85"}" stroke-width="1.4"/>`}).join("")
+    +[[108,238,14,"#e2724f"],[166,236,11,"#f3b95f"],[444,238,12,"#f0a9bc"],[590,250,18,"#e2724f"]].map(([x,y,r,c],i)=>tree(x,y,r,c,i+2)).join("")
+    +[100,190,304,406,450].map(lamp).join("")+walker("#c9566b",70,20,244)+walker("#4f86a8",95,64,242)+bike
+    +Array.from({length:16},(_,i)=>E((40+rnd(i)*560).toFixed(0),(150+rnd(i+3)*60).toFixed(0),3,1.8,["#e98a5a","#f3b95f","#f0a9bc"][i%3],`class="petal" ${wait((i*.83).toFixed(2))}`)).join("");
+  }
+  return body?`<svg class="film" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--t:-${(Date.now()/1000%3600).toFixed(2)}s"><defs>${defs.join("")}</defs>${body}</svg>`:art("town",night);
 }
 function sceneForm(){
-  const cur=S().pic?"":S().scene||"lake";
+  const cur=S().pic?"":S().scene||"town";
   dlg.innerHTML=`<h2>${t("picture")}</h2><div class="scenes">${SCENES.map(k=>`<button class="${k===cur?"on":""}" data-s="${k}"><span class="art">${art(k,false)}</span><span class="nm">${t("s_"+k)}</span></button>`).join("")}</div><div class="seg">${canPhoto()&&assets?`<button class="btn" id="sp">${t("choose")}</button>`:""}<button class="btn pri" id="sx">${t("close")}</button></div>`;
   dlg.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{setS({scene:b.dataset.s,pic:""});dlg.close()});
   const sp=dlg.querySelector("#sp");if(sp)sp.onclick=()=>pick(async f=>{const up=await upload(f);setS({pic:up.asset});dlg.close()});
@@ -876,7 +913,7 @@ function habitsPage(){
   const best=Math.max(0,...ids.map(streak)),w=dayDoc(day).water||0;
   const dd=dayDoc(day);
   return widgets([
-  ["hero",12,`<section class="hero ${s.pic?"pic":DARK.includes(s.scene)||(night&&(s.scene||"lake")==="lake")?"night":""}">${s.pic?`<img alt="" src="/_blob/${esc(s.pic)}">`:art(s.scene||"lake",night)}${arr?`<button class="pick" data-a="scenes">${t("picture")}</button>`:""}<div class="in">
+  ["hero",12,`<section class="hero ${s.pic?"pic":DARK.includes(s.scene)||(night&&["town","lake"].includes(s.scene||"town"))?"night":""}">${s.pic?`<img alt="" src="/_blob/${esc(s.pic)}">`:art(s.scene||"town",night)}${arr?`<button class="pick" data-a="scenes">${t("picture")}</button>`:""}<div class="in">
   <h1 class="tip" dir="auto">${TIPS[Math.floor(Date.parse(day)/864e5)%TIPS.length][s.lang==="ar"?1:0]}</h1><div>${d.toLocaleDateString(locale(),{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div>
   <div class="chips"><span class="chip">${icon("check")} ${n} / ${ids.length} ${t("done")}</span><span class="chip">${icon("fire")} ${best}</span>${count?`<span class="chip">${icon("clock")} ${count}</span>`:""}</div></div></section>
   <div class="days"><button class="btn" data-a="day" data-v="-1" aria-label="previous day">${s.lang==="ar"?"→":"←"}</button><button class="btn" data-a="day" data-v="0">${t("today")}</button><button class="btn" data-a="day" data-v="1" aria-label="next day">${s.lang==="ar"?"←":"→"}</button></div>`],
