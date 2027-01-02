@@ -549,6 +549,18 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 @keyframes floaty{50%{transform:translateY(-9px)}}
 @keyframes shoot{0%{transform:translate(360px,20px);opacity:0}4%{opacity:1}16%{transform:translate(150px,105px);opacity:0}100%{transform:translate(150px,105px);opacity:0}}
 @keyframes petal{0%{transform:translate(0,0);opacity:0}10%{opacity:1}90%{opacity:.9}100%{transform:translate(-110px,90px) rotate(540deg);opacity:0}}
+.film .surf{animation:surf ease-in-out infinite}
+.film .aur{animation:aur ease-in-out infinite}
+.film .snow{animation:snow linear infinite}
+.film .smoke{transform-box:fill-box;transform-origin:center;opacity:0;animation:smoke 6s ease-out infinite}
+@keyframes surf{50%{transform:translateY(-4px)}}
+@keyframes aur{50%{transform:translateX(-26px) skewX(-5deg);opacity:.6}}
+@keyframes snow{from{transform:translate(0,40px)}to{transform:translate(-40px,270px)}}
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.9}100%{transform:translate(22px,-46px) scale(2.6);opacity:0}}
+@media(min-width:700px){.hero:not(.pic){min-height:340px}}
+/* no work for a picture that is scrolled away, and the small previews hold still */
+.hero{content-visibility:auto}
+.scenes .film *{animation-play-state:paused!important}
 </style>
 
 
@@ -581,7 +593,7 @@ prayers:["Prayers","الصلوات"],fajr:["Fajr","الفجر"],dhuhr:["Dhuhr","
 water:["Water","المية"],tapCup:["Tap the cup each time you drink one","دوس على الكوباية كل ما تشرب"],undo:["Remove one cup","شيل كوباية"],cups:["cups","كوباية"],
 daily:["Daily habits","عادات اليوم"],arrange:["Move cards","حرّك الكروت"],finish:["Finish moving","خلصت"],add:["Add","إضافة"],notYet:["Not yet","لسه"],
 h_wake:["Wake up at 6 AM","الصحيان ٦ الصبح"],h_study:["Study 2+ hours","مذاكرة ساعتين أو أكتر"],h_eat:["Eat healthy","أكل صحي"],h_screen:["Screen time under 3 hours","الشاشة أقل من ٣ ساعات"],h_clean:["Clean the room","ترتيب الأوضة"],h_prep:["Prepare for tomorrow","التجهيز لبكرة"],h_coffee:["Only one cup of coffee","كوباية قهوة واحدة بس"],
-picture:["Change picture","غيّر الصورة"],s_lake:["Lake","البحيرة"],s_mountains:["Mountains","الجبال"],s_desert:["Desert","الصحرا"],s_city:["City night","المدينة بالليل"],s_space:["Space","الفضا"],s_blossom:["Blossom","الربيع"],avgDone:["average done","متوسط الإنجاز"],daysTracked:["days tracked","يوم متسجل"],report:["My month report","تقرير الشهر"],savedMonth:["Saved this month","حوشت الشهر ده"],haveNow:["Money I have","الفلوس اللي معايا"],closer:["Closer to your goals","قربت من أهدافك قد إيه"],thisMonth:["This month","الشهر ده"],left:["Left","فاضل"],best:["Strongest habit","أقوى عادة"],weak:["Needs work","محتاجة شغل"],inGoals:["Saved for goals","متحوش للأهداف"],monthMail:["Monthly progress email","إيميل التقدم الشهري"],on:["On","شغال"],off:["Off","مقفول"],mailNote:["Sent to your account email on the 1st of each month.","بيتبعت على إيميل حسابك أول كل شهر."],planner:["Planner","المخطط"],quickPh:["Type it like you say it: dentist tue 4pm","اكتبها زي ما بتقولها: دكتور التلات 4م"],allDay:["All day","طول اليوم"],planHint:["Drag a plan to move it, pull its bottom edge to change how long it is, or tap an empty hour to add one.","اسحب الخطة عشان تنقلها، وشد طرفها اللي تحت عشان تغيّر مدتها، أو دوس على ساعة فاضية عشان تضيف."],k_work:["Work","شغل"],k_family:["Family","العيلة"],k_health:["Health","صحة"],k_friends:["Friends","أصحاب"],k_study:["Study","مذاكرة"],group:["Group","المجموعة"],howLong:["How long","المدة"],repeats:["Repeat","التكرار"],never:["Never","مرة واحدة"],daily_r:["Every day","كل يوم"],weekly_r:["Every week","كل أسبوع"],cheer1:["Nice one! 🌱","عاش! 🌱"],cheer2:["Keep going 💪","كمّل 💪"],cheer3:["Your flower bloomed 🌸","وردتك فتحت 🌸"],allDone:["Everything done today! 🎉","خلصت كل حاجة النهارده! 🎉"],prayed:["May it be accepted 🤲","تقبّل الله 🤲"],
+picture:["Change picture","غيّر الصورة"],s_beach:["Beach","الشط"],s_nile:["Nile","النيل"],s_aurora:["Northern lights","الشفق القطبي"],s_winter:["Winter","الشتا"],s_lake:["Lake","البحيرة"],s_mountains:["Mountains","الجبال"],s_desert:["Desert","الصحرا"],s_city:["City night","المدينة بالليل"],s_space:["Space","الفضا"],s_blossom:["Blossom","الربيع"],avgDone:["average done","متوسط الإنجاز"],daysTracked:["days tracked","يوم متسجل"],report:["My month report","تقرير الشهر"],savedMonth:["Saved this month","حوشت الشهر ده"],haveNow:["Money I have","الفلوس اللي معايا"],closer:["Closer to your goals","قربت من أهدافك قد إيه"],thisMonth:["This month","الشهر ده"],left:["Left","فاضل"],best:["Strongest habit","أقوى عادة"],weak:["Needs work","محتاجة شغل"],inGoals:["Saved for goals","متحوش للأهداف"],monthMail:["Monthly progress email","إيميل التقدم الشهري"],on:["On","شغال"],off:["Off","مقفول"],mailNote:["Sent to your account email on the 1st of each month.","بيتبعت على إيميل حسابك أول كل شهر."],planner:["Planner","المخطط"],quickPh:["Type it like you say it: dentist tue 4pm","اكتبها زي ما بتقولها: دكتور التلات 4م"],allDay:["All day","طول اليوم"],planHint:["Drag a plan to move it, pull its bottom edge to change how long it is, or tap an empty hour to add one.","اسحب الخطة عشان تنقلها، وشد طرفها اللي تحت عشان تغيّر مدتها، أو دوس على ساعة فاضية عشان تضيف."],k_work:["Work","شغل"],k_family:["Family","العيلة"],k_health:["Health","صحة"],k_friends:["Friends","أصحاب"],k_study:["Study","مذاكرة"],group:["Group","المجموعة"],howLong:["How long","المدة"],repeats:["Repeat","التكرار"],never:["Never","مرة واحدة"],daily_r:["Every day","كل يوم"],weekly_r:["Every week","كل أسبوع"],cheer1:["Nice one! 🌱","عاش! 🌱"],cheer2:["Keep going 💪","كمّل 💪"],cheer3:["Your flower bloomed 🌸","وردتك فتحت 🌸"],allDone:["Everything done today! 🎉","خلصت كل حاجة النهارده! 🎉"],prayed:["May it be accepted 🤲","تقبّل الله 🤲"],
 balance:["Balance","الرصيد"],income:["Income","الدخل"],outcome:["Spending","المصروف"],addIn:["+ Income","+ دخل"],addOut:["− Spending","− مصروف"],month:["This month","الشهر ده"],
 yearGoal:["Goal before 2027 ends","هدف قبل ما ٢٠٢٧ تخلص"],saved:["saved","اتحوّش"],of:["of","من"],perMonth:["to save per month","محتاج تحوّش كل شهر"],addSave:["Add savings","ضيف تحويش"],goals:["Saving goals","أهداف التحويش"],
 debts:["Money I owe","اللي عليّا"],bills:["Monthly payments","الدفعات الشهرية"],history:["Recent transactions","آخر المعاملات"],pay:["Pay","ادفع"],paid:["Paid","اتدفع"],left:["left","فاضل"],dueDay:["Due on day","ميعادها يوم"],
@@ -704,48 +716,141 @@ const dayDoc=d=>data.days[d]||{done:{},water:0};
 const isDone=(d,id)=>id==="water"?dayDoc(d).water>=S().water:!!dayDoc(d).done[id];
 const allIds=()=>[...PR.map(p=>p[0]),"water",...habits().map(h=>h.id)];
 function streak(id){let n=0;const d=new Date(day+"T12:00");if(!isDone(ymd(d),id))d.setDate(d.getDate()-1);while(isDone(ymd(d),id)){n++;d.setDate(d.getDate()-1)}return n}
-const SCENES=["lake","mountains","desert","city","space","blossom"],DARK=["city","space"];
+const SCENES=["lake","mountains","desert","city","space","blossom","beach","nile","aurora","winter"],DARK=["city","space","beach","nile","aurora"];
 function art(k,night){
-  const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+  const id=k+(night?"n":""),defs=[];
+  const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`,C=(x,y,r,f,e="")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`,E=(x,y,rx,ry,f,e="")=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" ${e}/>`;
   /* every movement starts from the clock, so a redraw doesn't send the film back to its beginning */
-  const wait=d=>`style="animation-delay:calc(var(--t) - ${d}s)"`;
-  const sky=(id,...c)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.map((x,i)=>`<stop offset="${i/(c.length-1)}" stop-color="${x}"/>`).join("")}</linearGradient></defs><rect width="600" height="260" fill="url(#${id})"/>`;
-  const stars=[[60,40],[140,90],[230,30],[300,100],[380,50],[470,130],[540,35],[575,95],[110,145],[20,75],[265,62],[505,75]].map(([x,y],i)=>C(x,y,i%3?1.4:2.1,"#fff",`class="twinkle" ${wait(i*.47)}`)).join("");
-  const sun=(x,y,r,f,h)=>C(x,y,r*1.9,h,`class="glow" opacity=".35" ${wait(0)}`)+C(x,y,r,f);
-  const cloud=(y,z,dur,d,o=.95)=>`<g class="drift" style="animation-duration:${dur}s;animation-delay:calc(var(--t) - ${d}s)"><g transform="translate(0 ${y}) scale(${z})" fill="#fff" opacity="${o}"><ellipse cx="0" cy="12" rx="44" ry="13"/><circle cx="-14" cy="6" r="15"/><circle cx="12" cy="0" r="20"/></g></g>`;
-  const birds=(y,dur,d)=>`<g class="drift" style="animation-duration:${dur}s;animation-delay:calc(var(--t) - ${d}s)"><g transform="translate(0 ${y})" fill="none" stroke="#33455c" stroke-width="1.8" stroke-linecap="round">${[[0,0],[22,9],[-19,12]].map(([x,dy],i)=>`<g transform="translate(${x} ${dy})"><path class="flap" ${wait(i*.23)} d="M-7 0q3.5-6 7 0q3.5-6 7 0"/></g>`).join("")}</g></g>`;
-  const ripples=(c,rows)=>rows.map(([y,dur,o],i)=>`<path class="flow" style="animation-duration:${dur}s;animation-delay:var(--t)" d="M-80 ${y}${"q10-3.5 20 0t20 0".repeat(20)}" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round" opacity="${o}"/>`).join("");
+  const wait=d=>`style="animation-delay:calc(var(--t) - ${d}s)"`,timed=(dur,d=0)=>`style="animation-duration:${dur}s;animation-delay:calc(var(--t) - ${d}s)"`;
+  const rnd=i=>{const v=Math.sin(i*91.7+13.3)*43758.5453;return v-Math.floor(v)};
+  const stops=c=>c.map((x,i)=>Array.isArray(x)?`<stop offset="${x[1]}" stop-color="${x[0]}" stop-opacity="${x[2]??1}"/>`:`<stop offset="${i/(c.length-1)}" stop-color="${x}"/>`).join("");
+  const grad=(n,...c)=>{defs.push(`<linearGradient id="${id}-${n}" x1="0" y1="0" x2="0" y2="1">${stops(c)}</linearGradient>`);return `url(#${id}-${n})`};
+  const soft=(n,c,o=1,mid=.55)=>{defs.push(`<radialGradient id="${id}-${n}">${stops([[c,0,o],[c,mid,o*.75],[c,1,0]])}</radialGradient>`);return `url(#${id}-${n})`};
+  const sky=(...c)=>`<rect width="600" height="260" fill="${grad("sky",...c)}"/>`;
+  const stars=(n,h)=>Array.from({length:n},(_,i)=>C((rnd(i)*600).toFixed(1),(rnd(i+200)*h).toFixed(1),(.5+rnd(i+400)*1.1).toFixed(2),"#fff",i%3?`opacity="${(.4+rnd(i+7)*.5).toFixed(2)}"`:`class="twinkle" ${wait((i*.37).toFixed(2))}`)).join("");
+  const sun=(x,y,r,core,halo)=>{const h=soft("halo",halo,.75,.25);return C(x,y,r*4,h,`class="glow" ${wait(0)}`)+C(x,y,r*1.7,h)+C(x,y,r,core)};
+  const moon=(x,y,r)=>C(x,y,r*3.4,soft("mhalo","#cfdcff",.35,.2),`class="glow" ${wait(0)}`)+C(x,y,r,grad("moon","#fdfbee","#d9d6c4"))+[[-.3,-.25,.22],[.25,.3,.16],[.35,-.35,.1],[-.15,.4,.1]].map(([a,b,c])=>C(x+a*r,y+b*r,c*r,"#b9b5a3",'opacity=".45"')).join("");
+  const puffs=(n,c,o)=>{const f=soft(n,c,o,.5);return (y,z,dur,d)=>`<g class="drift" ${timed(dur,d)}><g transform="translate(0 ${y}) scale(${z})">${[[-34,9,30,15],[-12,0,30,22],[14,-5,36,26],[38,6,34,17],[4,12,58,14],[-46,14,26,9],[56,13,26,9]].map(([a,b,rx,ry])=>E(a,b,rx,ry,f)).join("")}</g></g>`};
+  const birds=(y,dur,d,c="#2d3d52")=>`<g class="drift" ${timed(dur,d)}><g transform="translate(0 ${y})" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round">${[[0,0,1],[20,8,.8],[-17,11,.7],[38,3,.6]].map(([x,dy,z],i)=>`<g transform="translate(${x} ${dy}) scale(${z})"><path class="flap" ${wait(i*.23)} d="M-7 0q3.5-6 7 0q3.5-6 7 0"/></g>`).join("")}</g></g>`;
+  /* a pine: ragged tiers, darker on the side away from the light */
+  const pine=(x,y,h,c,d)=>{let L="",R="";for(let i=1;i<=6;i++){const w=h*.052*i+h*.03,py=y-h+h*.13*i;L=`L${(x-w).toFixed(1)} ${(py+h*.05).toFixed(1)}L${(x-w*.4).toFixed(1)} ${py.toFixed(1)}`+L;R+=`L${(x+w).toFixed(1)} ${(py+h*.05).toFixed(1)}L${(x+w*.4).toFixed(1)} ${py.toFixed(1)}`}
+    const back=[];for(let i=6;i>=1;i--){const w=h*.052*i+h*.03,py=y-h+h*.13*i;back.push(`L${(x-w).toFixed(1)} ${(py+h*.05).toFixed(1)}L${(x-w*.4).toFixed(1)} ${(py-h*.08).toFixed(1)}`)}
+    return `<g class="lean" ${wait(d)}><rect x="${x-h*.025}" y="${y-h*.2}" width="${h*.05}" height="${h*.22}" fill="#4a3322"/><path d="M${x} ${y-h}${R}L${x} ${y-h*.16}${back.join("")}Z" fill="${c}"/><path d="M${x} ${y-h}${R}L${x} ${y-h*.16}Z" fill="#000" opacity=".22"/></g>`};
+  const forest=(base,h,c,n,seed,foot=260)=>{let d=`M0 ${foot}V${base}`;for(let i=0;i<n;i++){const w=600/n,x=i*w,t=h*(.5+rnd(i+seed));d+=`L${(x+w*.2).toFixed(1)} ${(base-t*.35).toFixed(1)}L${(x+w*.5).toFixed(1)} ${(base-t).toFixed(1)}L${(x+w*.8).toFixed(1)} ${(base-t*.35).toFixed(1)}L${(x+w).toFixed(1)} ${base}`}return P(d+`V${foot}Z`,c)};
+  const ripples=(c,top,bottom,n)=>Array.from({length:n},(_,i)=>{const t=i/(n-1),y=top+(bottom-top)*t*t+2;return `<path class="flow" ${timed(4+rnd(i)*5,i)} d="M${(-80-rnd(i+3)*40).toFixed(0)} ${y.toFixed(1)}${`q${5+t*5}-${1+t*2.5} ${10+t*10} 0t${10+t*10} 0m${(20-t*20).toFixed(0)} 0`.repeat(22)}" fill="none" stroke="${c}" stroke-width="${(.5+t).toFixed(2)}" stroke-linecap="round" opacity="${(.2+t*.25).toFixed(2)}"/>`}).join("");
+  const glints=(x,top,bottom,c)=>Array.from({length:26},(_,i)=>{const t=i/25,y=top+(bottom-top)*t+2;return E((x+(rnd(i)-.5)*(14+t*70)).toFixed(1),y.toFixed(1),(3+rnd(i+9)*(5+t*9)).toFixed(1),(.7+t).toFixed(1),c,`class="twinkle" ${wait((rnd(i+31)*3).toFixed(2))}`)}).join("");
+  const blades=(y,c,n,h=12,seed=0)=>Array.from({length:n},(_,i)=>{const x=(i+rnd(i+seed))*600/n,t=h*(.5+rnd(i+seed+50));return `<path class="lean" ${wait((x/90).toFixed(2))} d="M${x.toFixed(1)} ${y+rnd(i+5)*10}q-1-${(t*.6).toFixed(1)} -4-${t.toFixed(1)}q5 ${(t*.4).toFixed(1)} 5 ${(t*.8).toFixed(1)}q1-${(t*.7).toFixed(1)} 5-${(t*.9).toFixed(1)}q-3 ${(t*.5).toFixed(1)} -3 ${t.toFixed(1)}z" fill="${c}"/>`}).join("");
+  const sailboat=(sail,flag,hull)=>P("M330 214V142q40 38 40 68z",grad("sail","#fff",sail))+P("M326 212l-28-4q12-34 28-56z",flag)+`<path d="M328 216V138" stroke="#4a2f1e" stroke-width="2"/>`+P("M294 214h80l-14 14h-52z",hull)+P("M294 214h80l-3 4h-74z","#d8c0a0");
   let body="";
-  if(k==="lake")body=sky("sk-lake"+(night?"n":""),...(night?["#0b1437","#1d2c5e","#3a4f86"]:["#4f9fe6","#9fd0f5","#e4f4fc"]))
-    +(night?stars+C(440,62,62,"#cfd8ff",`class="glow" opacity=".18" ${wait(0)}`)+C(440,62,30,"#f4f1dc")+C(430,55,6,"#ddd8bd")+C(450,72,4,"#ddd8bd"):sun(440,62,30,"#ffd84d","#fff1a8"))
-    +cloud(44,1,80,18,night?.18:.95)+cloud(84,.7,115,70,night?.14:.9)+cloud(30,.55,140,115,night?.12:.8)+(night?"":birds(90,34,9))
-    +P("M0 190Q130 112 300 180T600 158V260H0z",night?"#223a4e":"#8fbf7a")
-    +P("M0 196H600V260H0z",night?"#1c3566":"#3f97c9")
-    +ripples(night?"#aebcf0":"#e8f8ff",[[204,5,.7],[214,7,.5],[226,6,.45]])
-    +(night?`<ellipse cx="440" cy="208" rx="16" ry="2.5" fill="#f4f1dc" class="glow" opacity=".5" ${wait(1)}/><ellipse cx="440" cy="218" rx="10" ry="2" fill="#f4f1dc" class="glow" opacity=".35" ${wait(2)}/>`:"")
-    +`<g class="sail" ${wait(0)}><g class="bob" ${wait(0)}><path d="M330 216V148q36 36 36 64z" fill="${night?"#e8ecf5":"#fff"}"/><path d="M326 214l-26-4q10-30 26-52z" fill="#e4574c"/><path d="M328 216V146" stroke="#5a3a26" stroke-width="2"/><path d="M298 217h68l-11 13h-46z" fill="#8a4b32"/></g></g>`
-    +[20,48,500,530,558].map((x,i)=>`<g class="lean" ${wait(i*.9)}><path d="M${x+12} 200h4v12h-4z" fill="#6b4a32"/><path d="M${x} 202l14-48 14 48z" fill="${night?"#14372c":i%2?"#2f7d4f":"#276b45"}"/></g>`).join("")
-    +P("M0 232Q150 216 300 242T600 230V260H0z",night?"#18382c":"#4f9a4e");
-  if(k==="mountains")body=sky("sk-mount","#5aa7ea","#a9d6f6","#e8f5fd")+sun(470,80,24,"#ffd84d","#fff1a8")+cloud(48,.9,95,30)+cloud(96,.65,130,90,.85)+birds(70,40,22)
-    +P("M0 210L130 110l90 80 90-100 130 120 70-70 90 70v50H0z","#6f87a3")+P("M130 110l-27 22 19-4 12 9 15-6zM310 90l-26 29 19-7 13 11 19-9z","#fff")
-    +P("M0 215Q150 170 300 215T600 205v55H0z","#5b9c4f")+P("M0 240Q200 215 380 240T600 232v28H0z","#2f7a45")
-    +[40,62,84,430,452,540].map((x,i)=>`<g class="lean" ${wait(i*.7)}><path d="M${x} 236l10-34 10 34z" fill="#1f5a35"/></g>`).join("");
-  if(k==="desert")body=sky("sk-desert","#f2955a","#ffc27a","#ffe6b8")+sun(430,130,32,"#fff3b0","#ffd27a")+cloud(46,.7,130,40,.55)+birds(64,46,5)
-    +P("M0 180Q120 120 260 180T600 150v110H0z","#dfa25a")+P("M0 215Q180 160 360 215T600 200v60H0z","#c6823f")
-    +`<g class="lean" ${wait(0)}><path d="M95 232v-62h10v62zM95 200H80v-22h7v15h8zM105 190h16v-22h-7v15h-9z" fill="#3f7a43"/></g>`
-    +[[0,214,9],[3,232,12]].map(([d,y,dur])=>`<path class="flow" style="animation-duration:${dur}s;animation-delay:var(--t)" d="M-80 ${y}${"q10-3 20 0t20 0".repeat(20)}" fill="none" stroke="#f0c789" stroke-width="1.5" opacity=".7"/>`).join("");
-  if(k==="city")body=sky("sk-city","#070b24","#1b2456","#4b3f7a")+stars+C(480,80,22,"#f4f1dc")+cloud(60,.8,120,30,.12)
-    +[[0,190],[50,170],[105,200],[150,150],[215,188],[265,165],[325,198],[370,145],[440,180],[500,160],[555,192]].map(([x,y],n)=>`<rect x="${x}" y="${y}" width="48" height="${260-y}" fill="${n%2?"#232b52":"#2c355f"}"/>`+[0,1,2].map(r=>[9,29].map((dx,i)=>`<rect x="${x+dx}" y="${y+10+r*22}" width="9" height="11" fill="#ffd86b" class="flicker" ${wait((n*3+r*5+i*7)%11*.9)}/>`).join("")).join("")).join("");
-  if(k==="space")body=sky("sk-space","#05030f","#141033","#33215c")+stars
-    +`<g class="shoot" ${wait(0)}><path d="M0 0l34-14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>`
-    +`<g class="floaty" ${wait(0)}>`+C(430,140,36,"#d69b6a")+`<path d="M397 128h66M395 148h70" stroke="#b87a4c" stroke-width="6"/><ellipse cx="430" cy="140" rx="66" ry="12" fill="none" stroke="#f0d9a8" stroke-width="5" transform="rotate(-14 430 140)"/></g>`
-    +`<g class="floaty" ${wait(3)}>`+C(190,130,13,"#4f9fe6")+C(186,127,5,"#5fbf6a")+`</g>`
-    +P("M0 225Q150 170 320 225T600 205v55H0z","#6d6a72")+C(120,232,12,"#55525b")+C(470,240,18,"#55525b");
-  if(k==="blossom")body=sky("sk-blossom","#8cc9f2","#cfe9fb","#ffeef3")+sun(390,70,24,"#ffdc5e","#fff1a8")+cloud(46,.8,100,20)+birds(96,38,14)
-    +P("M0 200Q150 150 320 200T600 180v80H0z","#9ccc6f")+P("M0 230Q200 200 400 232T600 222v38H0z","#6cae52")
-    +P("M500 232q6-60-8-96l12-4q18 40 12 100z","#6b4a3a")+`<g class="lean" ${wait(0)}>`+[[490,158,28],[528,150,25],[510,130,23],[468,174,19],[548,172,20]].map(c=>C(...c,"#f59ab8")).join("")+[[484,150,11],[522,140,10],[540,166,8]].map(c=>C(...c,"#fbc3d5")).join("")+`</g>`
-    +[[470,150],[505,140],[535,165],[455,175],[520,170],[490,165],[550,150]].map(([x,y],i)=>`<ellipse class="petal" ${wait(i*1.3)} cx="${x}" cy="${y}" rx="5" ry="3" fill="#f48fb3"/>`).join("");
-  return body?`<svg class="film" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--t:-${(Date.now()/1000%3600).toFixed(2)}s">${body}</svg>`:art("lake",night);
+  if(k==="lake"){
+    const far=night?["#1a2750","#243560"]:["#9dbbd6","#7fa2c2"],cl=puffs("cl",night?"#8e9cc8":"#ffffff",night?.28:1);
+    body=sky(...(night?["#050a24","#14214d","#3d5488"]:["#2f7fd6","#85c1ee","#eaf6fb"]))
+    +(night?stars(90,150)+moon(440,108,22):sun(440,108,22,"#fff6cf","#ffe27a"))
+    +cl(96,1,95,20)+cl(132,.6,130,80)+cl(80,.45,165,140)+(night?"":birds(120,38,9))
+    +P("M0 178L60 140l40 22 55-48 48 44 40-18 60 46 50-30 60 22 62-52 55 46 40-16 90 40V200H0z",far[0])
+    +P("M0 190Q70 150 150 172T330 176Q420 140 500 168T600 160V200H0z",far[1])
+    +forest(192,14,night?"#13273a":"#3d6b55",60,3)
+    +`<rect y="192" width="600" height="68" fill="${grad("water",...(night?["#243a70","#0d1a3e"]:["#8cc4e0","#1f6f9e"]))}"/>`
+    +`<g opacity=".28" transform="translate(0 384) scale(1 -1)">${forest(192,12,night?"#071420":"#1f4a3a",60,3,192)}</g>`
+    +ripples(night?"#b9c8f5":"#f2fbff",192,244,9)+glints(440,192,240,night?"#eef2ff":"#fff3bd")
+    +`<g class="sail" ${wait(0)}>${E(334,232,44,3,"#06131f",'opacity=".3"')}<g class="bob" ${wait(0)}>${sailboat(night?"#aab6d6":"#dfe8f2","#d6493d","#7a3f28")}</g></g>`
+    +[[22,214,66,0],[46,218,50,.8],[70,222,38,1.6],[520,218,56,2.4],[545,214,72,3.1],[574,220,48,3.8]].map(([x,y,h,d])=>pine(x,y,h,night?"#102f28":"#2c6b43",d)).join("")
+    +P("M0 238Q90 216 190 240T360 248T600 228V260H0z",grad("shore",...(night?["#163a2c","#0b1f18"]:["#5c9e48","#2f6b33"])))+blades(242,night?"#1d4a36":"#6fae4f",70);
+  }
+  if(k==="mountains"){
+    const cl=puffs("cl","#ffffff",1),peak=(x,y,w,base,c,s)=>P(`M${x-w} ${base}L${x} ${y}L${x+w} ${base}Z`,c)+P(`M${x} ${y}L${x+w} ${base}H${x+w*.18}L${x+w*.08} ${y+(base-y)*.55}L${x-w*.06} ${y+(base-y)*.32}Z`,s)
+      +P(`M${x-w*.27} ${y+(base-y)*.27}L${x} ${y}L${x+w*.27} ${y+(base-y)*.27}L${x+w*.14} ${y+(base-y)*.23}L${x+w*.07} ${y+(base-y)*.36}L${x-w*.04} ${y+(base-y)*.22}L${x-w*.12} ${y+(base-y)*.33}Z`,"#fbfdff")+P(`M${x} ${y}L${x+w*.27} ${y+(base-y)*.27}L${x+w*.14} ${y+(base-y)*.23}L${x+w*.07} ${y+(base-y)*.36}L${x+w*.02} ${y+(base-y)*.2}Z`,"#c3d6ee");
+    body=sky("#2d74cc","#7fb9ec","#e6f3fd")+sun(480,100,18,"#fffbe6","#fff0b0")+cl(92,.8,120,30)+cl(140,.5,150,90)
+    +peak(40,135,130,215,"#93acca","#7f99ba")+peak(500,130,150,215,"#93acca","#7f99ba")+peak(160,96,150,225,"#6d84a3","#52688a")+peak(330,86,165,228,"#7089a8","#556d90")+peak(452,140,110,228,"#5f7795","#475e7f")
+    +cl(176,.9,80,10)+birds(112,42,22)+forest(212,20,"#2f5e4a",46,11)
+    +P("M0 214Q140 196 300 218T600 204V260H0z",grad("meadow","#79b14f","#3d7b38"))
+    +P("M262 260q52-20 18-32t12-16h10q-34 10 2 22t-2 26z",grad("river","#bfe6f7","#3f8fc4"))
+    +[[30,240,62,0],[58,250,46,1],[92,244,34,2],[505,244,44,3],[540,252,70,4],[578,246,52,5]].map(([x,y,h,d])=>pine(x,y,h,"#1f5636",d)).join("")+blades(248,"#86bd55",60,10,4);
+  }
+  if(k==="desert"){
+    const cl=puffs("cl","#ffe4d0",.8),camel=x=>`<g transform="translate(${x} 0)" fill="#5a3720"><path d="M0 188q2-12 10-10q6-14 13-1q8-12 13 2q6 0 8-10l3-6q7-3 9 2l-6 2l-2 12q-3 10-10 10l2 16h-3l-4-15h-16l-3 15h-3l1-17q-5-2-6-10z"/></g>`;
+    body=sky("#e4744f","#f7a45f","#ffd595","#ffeccc")+sun(430,128,24,"#fff7d8","#ffd36e")+cl(96,.8,140,40)+cl(124,.5,180,120)+birds(104,48,5,"#6b3b2a")
+    +P("M0 178Q70 138 150 166T300 152Q380 128 450 168T600 150V260H0z",grad("far","#dc9a63","#c98450"))
+    +P("M0 196Q120 150 250 186Q320 204 420 180T600 170V260H0z",grad("mid","#eab06a","#cf8a46"))+P("M250 186Q320 204 420 180Q360 212 320 260H180Q260 214 250 186z","#a9632f",'opacity=".45"')
+    +`<g class="drift" ${timed(90,12)}>${camel(0)}${camel(52)}${camel(104)}</g>`
+    +P("M0 214Q160 188 320 222T600 206V260H0z",grad("near","#d99248","#a9652f"))
+    +[[222,8,9],[234,12,12],[247,16,7]].map(([y,a,dur],i)=>`<path class="flow" ${timed(dur,i)} d="M-80 ${y}${"q10-3 20 0t20 0".repeat(20)}" fill="none" stroke="#f4cd92" stroke-width="1.4" opacity=".6"/>`).join("")
+    +`<g class="lean" ${wait(0)}>${P("M66 250v-74q0-9 8-9t8 9v74zM66 214H56q-8 0-8-8v-18q0-5 5-5t5 5v15h8zM82 200h8v-20q0-5 5-5t5 5v22q0 8-8 8H82z",grad("cactus","#4f8a4a","#2f5c32"))}<path d="M71 172v76M77 172v76" stroke="#2f5c32" stroke-width="1"/></g>`;
+  }
+  if(k==="city"){
+    const cl=puffs("cl","#6f6ba8",.4),row=(base,n,hmin,hmax,c,lit,seed)=>Array.from({length:n},(_,i)=>{const w=600/n-3,x=i*600/n+1,h=hmin+rnd(i+seed)*(hmax-hmin),y=base-h;let s=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${(h+60).toFixed(1)}" fill="${c}"/>`;if(i%4===1)s+=`<path d="M${x+w/2} ${y}v-14" stroke="${c}" stroke-width="2"/>`+C(x+w/2,y-15,1.6,"#ff5a5a",`class="twinkle" ${wait(i)}`);
+      if(lit)for(let r=0;r<h/11-1;r++)for(let q=0;q<Math.floor((w-6)/9);q++){const v=rnd(i*97+r*13+q+seed);if(v>.55)s+=`<rect x="${(x+5+q*9).toFixed(1)}" y="${(y+7+r*11).toFixed(1)}" width="4.5" height="6" fill="${v>.9?"#bfe3ff":"#ffd67a"}"${v>.93?` class="flicker" ${wait((v*80%9).toFixed(1))}`:""}/>`}return s}).join("");
+    body=sky("#050819","#131c49","#3a3272","#8a5c8e")+stars(70,130)+moon(480,104,17)+cl(110,.9,150,30)
+    +row(214,17,30,88,"#2a2c5c",false,5)+row(222,13,30,95,"#191d42",true,23)
+    +`<rect y="222" width="600" height="38" fill="${grad("river","#1c2352","#0a0e26")}"/>`
+    +Array.from({length:42},(_,i)=>E((rnd(i+71)*600).toFixed(1),(225+rnd(i+13)*30).toFixed(1),(3+rnd(i)*8).toFixed(1),".9",i%5?"#ffcf72":"#bfe3ff",`class="twinkle" ${wait((i*.29).toFixed(2))}`)).join("")
+    +ripples("#8f9bd6",224,252,6);
+  }
+  if(k==="space"){
+    const planet=grad("planet","#f2c99a","#c98a5c","#7d4c38"),shade=soft("shade","#05030f",.6,.4);
+    body=sky("#020108","#0d0a28","#2a1a50")+C(150,130,170,soft("neb1","#6a3fb0",.45,.2),`class="glow" ${wait(0)}`)+C(330,90,130,soft("neb2","#2b6fb5",.35,.2),`class="glow" ${wait(2.5)}`)+stars(130,220)
+    +`<g class="shoot" ${wait(0)}><path d="M0 0l40-16" stroke="${grad("tail","#fff","#fff")}" stroke-width="1.8" stroke-linecap="round"/>${C(0,0,1.8,"#fff")}</g>`
+    +`<g class="floaty" ${wait(0)}>${C(430,142,56,soft("atm","#ffb98a",.3,.6))}${C(430,142,38,planet)}<path d="M394 130q36 8 72 0M392 148q38 10 76 0M400 163q30 6 60 0" stroke="#8d5a40" stroke-width="3" fill="none" opacity=".55"/>${C(446,156,34,shade)}<ellipse cx="430" cy="142" rx="70" ry="13" fill="none" stroke="#e8cfa0" stroke-width="5" opacity=".85" transform="rotate(-14 430 142)"/></g>`
+    +`<g class="floaty" ${wait(3)}>${C(190,130,19,soft("eatm","#7fc6ff",.55,.7))}${C(190,130,14,grad("earth","#8fd0ff","#2266b8"))}<path d="M180 125q6-6 11-1t-3 7q-6 2-8-6zM192 134q7-2 8 2t-6 6z" fill="#4fae62"/>${C(196,136,11,shade)}</g>`
+    +P("M0 226Q80 196 170 214T330 228T470 204T600 210V260H0z",grad("ground","#8d8994","#3f3c48"))
+    +[[70,238,16],[150,230,7],[262,246,11],[420,232,8],[482,244,20],[560,228,9]].map(([x,y,r])=>E(x,y,r,r*.36,"#3a3743")+E(x,y+r*.1,r*.8,r*.24,"#57535f")).join("");
+  }
+  if(k==="blossom"){
+    const cl=puffs("cl","#ffffff",1),bloom=[[492,158,34],[530,146,32],[514,122,30],[466,172,23],[556,170,26],[540,118,20],[484,132,22]];
+    body=sky("#5fb0ec","#b7ddf7","#ffe9ef")+sun(390,100,18,"#fff8d8","#ffe59a")+cl(96,.8,110,20)+cl(138,.5,150,100)+birds(112,40,14)
+    +P("M0 196Q110 152 250 190T480 174T600 170V260H0z",grad("far","#b7d6a4","#8fbf7c"))+forest(206,10,"#79a66a",70,41)
+    +P("M0 206Q150 178 320 212T600 194V260H0z",grad("mid","#9ccc6f","#5f9e47"))
+    +P("M498 246q14-44 4-70q-14-14-32-22l3-4q18 8 29 16q-4-20 4-40l5 1q-4 22 2 34q12-14 30-20l3 4q-20 12-28 28q-6 30 10 73z",grad("trunk","#7a5443","#4a3026"))
+    +`<g class="lean" ${wait(0)}>`+bloom.map(([x,y,r])=>C(x,y,r,soft("bl","#f28fb0",1,.75))).join("")+Array.from({length:170},(_,i)=>{const [x,y,r]=bloom[i%7],a=rnd(i)*6.28,m=Math.sqrt(rnd(i+88))*r*.95;return C((x+Math.cos(a)*m).toFixed(1),(y+Math.sin(a)*m).toFixed(1),(1.6+rnd(i+5)*2.4).toFixed(1),["#ffd3e0","#f7a8c4","#ee7fa6","#fff0f4"][i%4])}).join("")+`</g>`
+    +P("M0 234Q200 208 400 238T600 228V260H0z",grad("near","#6cae52","#3f7f38"))+blades(240,"#87c265",70,11,9)
+    +Array.from({length:18},(_,i)=>E((455+rnd(i)*110).toFixed(0),(125+rnd(i+3)*60).toFixed(0),4,2.4,"#f591b2",`class="petal" ${wait((i*.61).toFixed(2))}`)).join("")
+    +Array.from({length:30},(_,i)=>E((430+rnd(i+60)*160).toFixed(0),(238+rnd(i+61)*18).toFixed(0),3,1.3,"#f7a8c4")).join("");
+  }
+  if(k==="beach"){
+    const cl=puffs("cl","#ff9f8a",.75),wave=(y,c,dur,d,o)=>`<g class="surf" ${timed(dur,d)}><g class="flow" ${timed(dur,d)}><path d="M-80 ${y}${"q20-8 40 0t40 0".repeat(10)}v12H-80z" fill="${c}" opacity="${o}"/></g></g>`,
+      palm=(x,y,h,lean,d)=>`<path d="M${x-4} ${y}q${lean*.2}-${h*.6} ${lean}-${h}l5 1q-${lean*.7} ${h*.45} ${3-lean*.1} ${h-1}z" fill="#2a1712"/><g class="lean" ${wait(d)}>${[[-52,6],[-40,-20],[-12,-32],[22,-26],[46,-6],[34,18],[-30,22]].map(([a,b])=>P(`M${x+lean+2} ${y-h}q${a*.5} ${b-14} ${a} ${b}q-${a*.45} -${8} -${a} -${b-6}z`,"#1f2a16")).join("")}${C(x+lean,y-h+4,3.5,"#3a2113")+C(x+lean+6,y-h+5,3.5,"#3a2113")}</g>`;
+    body=sky("#2b2a6b","#8a4a86","#ee7b6c","#ffc37a")+stars(25,70)+sun(330,168,26,"#fff1b8","#ff9d52")+cl(104,.9,130,30)+cl(140,.55,170,110)+birds(126,44,18,"#3a1f3d")
+    +`<rect y="170" width="600" height="90" fill="${grad("sea","#c8677a","#4a3f7c","#1d2d5c")}"/>`+glints(330,170,226,"#ffd58a")+ripples("#ffd9c0",170,226,8)
+    +wave(220,"#5a5a96",6,0,.8)+wave(230,"#3c5f94",5,2,.85)
+    +P("M0 236Q130 220 280 240T600 236V260H0z",grad("sand","#d59a6a","#8a5840"))
+    +`<g class="surf" ${timed(5,1)}><g class="flow" ${timed(7)}><path d="M-80 238${"q20-7 40 0t40 0".repeat(10)}" fill="none" stroke="#fff3e6" stroke-width="3" stroke-linecap="round" opacity=".8"/></g></g>`
+    +palm(528,252,104,-22,0)+palm(566,256,74,16,1.4);
+  }
+  if(k==="nile"){
+    const cl=puffs("cl","#ffb68a",.7),pyr=(x,y,w,base)=>P(`M${x-w} ${base}L${x} ${y}L${x+w*.22} ${base+6}Z`,grad("lit"+x,"#f0b86c","#c98a4c"))+P(`M${x} ${y}L${x+w} ${base}L${x+w*.22} ${base+6}Z`,"#8d5a3c")+Array.from({length:7},(_,i)=>{const t=(i+1)/8;return `<path d="M${(x-w*t).toFixed(1)} ${(y+(base-y)*t).toFixed(1)}L${(x+w*.22*t).toFixed(1)} ${(y+(base+6-y)*t).toFixed(1)}" stroke="#a86f3e" stroke-width=".8" opacity=".6"/>`}).join(""),
+      palm=(x,y,h,d)=>`<path d="M${x-2} ${y}q4-${h*.6} 1-${h}h4q3 ${h*.5} 1 ${h}z" fill="#33200f"/><g class="lean" ${wait(d)}>${[[-26,8],[-20,-10],[0,-18],[20,-11],[27,7]].map(([a,b])=>P(`M${x+1} ${y-h}q${a*.4} ${b-9} ${a} ${b}q-${a*.4} -5 -${a} -${b-4}z`,"#233a1a")).join("")}</g>`,
+      felucca=(z,y,d,dur)=>`<g class="drift" ${timed(dur,d)}><g transform="translate(0 ${y}) scale(${z})"><g class="bob" ${wait(d%4)}><path d="M-2 -2V-62" stroke="#3b2414" stroke-width="1.6"/><path d="M2 -4L-14 -70Q26 -40 30 -8Z" fill="#fdf2dc"/><path d="M2 -4L-14 -70Q8 -40 6 -6Z" fill="#000" opacity=".1"/><path d="M-32 -4H38L26 6H-20Z" fill="#5a341c"/></g></g></g>`;
+    body=sky("#3b3a80","#a55a78","#f3935c","#ffd287")+stars(20,60)+sun(200,150,22,"#fff4c2","#ffb45e")+cl(100,.8,150,40)+cl(132,.5,190,130)+birds(112,46,26,"#4a2430")
+    +P("M0 184Q150 168 300 180T600 172V200H0z","#c88a5a")
+    +pyr(380,98,92,186)+pyr(470,124,68,186)+pyr(530,150,42,186)
+    +P("M0 186Q200 178 340 190T600 184V200H0z","#a9713f")+forest(196,8,"#3a4a24",80,77)
+    +[[30,198,46,0],[54,200,34,1],[96,199,40,2],[288,198,30,3],[566,199,42,4]].map(([x,y,h,d])=>palm(x,y,h,d)).join("")
+    +`<rect y="196" width="600" height="64" fill="${grad("water","#d98a68","#5a4a7a","#233159")}"/>`
+    +`<g opacity=".22" transform="translate(0 392) scale(1 -1)">${P("M288 196L380 130L470 196ZM402 196L470 146L538 196Z","#3a2030")}</g>`
+    +glints(200,196,246,"#ffdf9a")+ripples("#ffe3c2",196,250,9)+felucca(.6,214,20,110)+felucca(1,238,55,75)
+    +blades(252,"#2f4a22",46,17,21);
+  }
+  if(k==="aurora"){
+    const ribbon=(d,c,dur,off,o)=>{const f=grad("a"+off,[c,0,0],[c,.6,o],[c,1,0]);return `<g class="aur" ${timed(dur,off)}>${Array.from({length:74},(_,i)=>{const x=i*8.4-10,y=d[0]+Math.sin(i/d[1]+off)*d[2],h=70+Math.sin(i/2.3+off*2)*18+rnd(i+off)*10;return `<rect x="${x.toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="8.7" height="${h.toFixed(1)}" fill="${f}"/>`}).join("")}</g>`};
+    body=sky("#030a1c","#0a2140","#12404f")+stars(100,180)+ribbon([118,9,26],"#4dffb0",11,1,.55)+ribbon([104,13,30],"#3fd6ff",15,4,.35)+ribbon([140,7,16],"#b07cff",19,7,.28)
+    +P("M0 196L80 140l50 34 66-52 70 62 60-30 78 44 74-56 62 46 60-26v98H0z",grad("mtn","#27486a","#122239"))
+    +P("M80 140l-20 16 14-3 8 7 10-4 9 4zM196 122l-24 20 17-4 10 9 10-6 12 5zM404 142l-22 18 16-3 9 8 11-5 10 4z","#b9d8e6",'opacity=".85"')
+    +forest(206,18,"#0b2230",54,19)+`<rect y="206" width="600" height="54" fill="${grad("ice","#1f6a6a","#0a1c33")}"/>`+ripples("#8fffd0",206,244,7)
+    +P("M0 240Q120 224 240 246T460 244T600 232V260H0z",grad("snow","#b9d2e4","#6e8aa6"))
+    +[[28,246,60,0],[54,252,42,1],[534,248,52,2],[566,250,70,3]].map(([x,y,h,d])=>pine(x,y,h,"#0d2b2a",d)).join("");
+  }
+  if(k==="winter"){
+    const cl=puffs("cl","#ffffff",.85);
+    body=sky("#7e9bbd","#b9cde2","#eef3f8")+sun(450,108,17,"#fffdf2","#fff3cf")+cl(94,1.1,140,30)+cl(126,.7,170,100)
+    +P("M0 186L90 128l60 40 70-56 90 74 60-34 80 40 70-50 80 44V220H0z","#9db2c9")+P("M90 128l-26 17 18-2 10 8 12-5 14 6zM220 112l-30 24 22-5 12 10 11-7 16 6zM450 142l-22 15 16-2 9 7 11-5 12 4z","#fbfdff")
+    +forest(200,16,"#52708a",58,29)
+    +P("M0 198Q150 176 300 204T600 188V260H0z",grad("s1","#ffffff","#d3e0ee"))
+    +`<g transform="translate(360 0)">${P("M0 222v-30l28-22 28 22v30z","#8a5339")}${P("M-7 195L28 164l35 31-4 5-31-27-31 27z","#fdfeff")}<rect x="38" y="168" width="8" height="16" fill="#6a3d28"/><rect x="10" y="196" width="12" height="12" fill="#ffd67a" class="flicker" ${wait(1)}/><rect x="34" y="200" width="11" height="22" fill="#4a2a18"/>${[0,1,2,3].map(i=>C(42,162,6,soft("smoke","#8796a8",.7,.4),`class="smoke" ${wait(i*1.5)}`)).join("")}</g>`
+    +P("M0 230Q180 208 340 236T600 222V260H0z",grad("s2","#f7fbff","#c4d4e6"))
+    +[[34,232,70,0],[62,240,50,1],[100,236,36,2],[520,236,48,3],[552,244,78,4],[584,238,44,5]].map(([x,y,h,d])=>pine(x,y,h,"#2d5048",d)+P(`M${x} ${y-h}l${h*.11} ${h*.2}q-${h*.11}-${h*.05}-${h*.22} 0z`,"#fff")).join("")
+    +Array.from({length:90},(_,i)=>C((rnd(i)*640).toFixed(0),0,(.8+rnd(i+2)*1.8).toFixed(1),"#fff",`class="snow" ${timed(6+rnd(i+4)*7,(rnd(i+6)*13).toFixed(2))}`)).join("");
+  }
+  return body?`<svg class="film" viewBox="0 0 600 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style="--t:-${(Date.now()/1000%3600).toFixed(2)}s"><defs>${defs.join("")}</defs>${body}</svg>`:art("lake",night);
 }
 function sceneForm(){
   const cur=S().pic?"":S().scene||"lake";
