@@ -517,6 +517,11 @@ dialog h3{margin:20px 0 8px;font-size:1rem}
 @keyframes rollin{from{transform:translateY(var(--from,70%)) scale(.6);opacity:0;color:#2b86e0}55%{transform:translateY(0) scale(1.25);opacity:1;color:#2b86e0}to{transform:none;opacity:1}}
 @keyframes rollout{from{transform:none;opacity:1}to{transform:translateY(var(--to,-70%)) scale(.7);opacity:0}}
 @keyframes plus{0%{transform:translateY(6px);opacity:0}25%{opacity:1}to{transform:translateY(-16px);opacity:0}}
+/* customize mode: round corners resize the board and each photo */
+.board{max-width:100%;min-height:0}
+.psize,.bsize{position:absolute;width:28px;height:28px;border-radius:50%;background:var(--acc);border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4);cursor:nwse-resize;touch-action:none;z-index:5}
+.psize{right:-12px;bottom:-12px}
+.bsize{right:6px;bottom:6px;width:34px;height:34px;z-index:1000000000}
 </style>
 
 
@@ -556,7 +561,7 @@ debts:["Money I owe","اللي عليّا"],bills:["Monthly payments","الدف�
 name:["Name","الاسم"],amount:["Amount","المبلغ"],total:["Total owed","إجمالي الدين"],target:["Target","المستهدف"],note:["What for","على إيه"],date:["Date","التاريخ"],text:["Task","المهمة"],color:["Color","اللون"],icon:["Emoji","إيموجي"],caption:["Caption","تعليق"],
 save:["Save","حفظ"],cancel:["Cancel","إلغاء"],del:["Delete","مسح"],sure:["Tap again to delete","دوس تاني للمسح"],edit:["Edit","تعديل"],close:["Close","قفل"],
 unfinished:["Unfinished","لسه ما خلصتش"],finished:["Finished","خلصت"],all:["All","الكل"],newTask:["New task","مهمة جديدة"],dragHint:["Drag ⠿ to arrange your squares","اسحب ⠿ عشان ترتّب المربعات"],
-addPhoto:["Add photo","ضيف صورة"],style:["Style","الشكل"],fr_board:["Same as board","زي البورد"],fr_polaroid:["Polaroid","بولارويد"],fr_tape:["Tape","لزق"],fr_gallery:["Gallery","برواز"],fr_clean:["Rounded","مدوّر"],fr_film:["Film","فيلم"],boardHint:["Drag photos anywhere on the board","حرّك الصور في أي حتة على البورد"],
+addPhoto:["Add photo","ضيف صورة"],sizeHint:["Drag a round corner to resize a photo or the board","اسحب الدايرة اللي في الركن عشان تكبّر أو تصغّر الصورة أو البورد"],style:["Style","الشكل"],fr_board:["Same as board","زي البورد"],fr_polaroid:["Polaroid","بولارويد"],fr_tape:["Tape","لزق"],fr_gallery:["Gallery","برواز"],fr_clean:["Rounded","مدوّر"],fr_film:["Film","فيلم"],boardHint:["Drag photos anywhere on the board","حرّك الصور في أي حتة على البورد"],
 theme:["Theme","الشكل"],auto:["Auto","تلقائي"],light:["Light","فاتح"],dark:["Dark","غامق"],language:["Language","اللغة"],customize:["Customize","تخصيص"],yourName:["Your name","اسمك"],accent:["Accent color","اللون الأساسي"],goalCups:["Cups of water a day","كوبايات المية في اليوم"],currency:["Currency","العملة"],header:["Header picture","صورة الغلاف"],choose:["Choose picture","اختار صورة"],scene:["Use the drawing","استخدم الرسمة"],editHabits:["Habits","العادات"],
 list:["Habit list","قايمة العادات"],calendar:["Calendar","النتيجة"],progress:["Progress","التقدم"],addNew:["Add new","ضيف"],doneC:["Done","خلصت"],reset:["Reset layout","رجّع الترتيب"],shape:["Task shape","شكل المهام"],squares:["Squares","مربعات"],circles:["Circles","دواير"],customHint:["Drag ⠿ to move a card. Drag ◢ sideways for width and up or down for size.","اسحب ⠿ عشان تحرّك الكارت، و ◢ يمين وشمال للعرض، وفوق وتحت للحجم."],
 type:["Type","النوع"],time:["Time","الساعة"],title:["Title","العنوان"],ev_task:["Task","مهمة"],ev_deadline:["Deadline","ديدلاين"],ev_exam:["Exam","امتحان"],ev_event:["Event","مناسبة"],upcoming:["Coming up","اللي جاي"],nothing:["Nothing planned.","مفيش حاجة."],daysLeft:["days left","يوم فاضل"],plan:["Plan for this day","خطة اليوم"],
@@ -1003,15 +1008,16 @@ function tasksPage(){
 const FRAMES=["polaroid","tape","gallery","clean","film"];
 const frameOf=p=>FRAMES.includes(p.frame)?p.frame:FRAMES.includes(S().frame)?S().frame:"polaroid";
 /* photos keep their own shape, so the board is measured once they have loaded */
-function fitBoard(){const b=document.querySelector(".board");if(b)b.style.height=Math.max(520,...[...b.children].map(c=>c.offsetTop+c.offsetHeight+30))+"px"}
+function fitBoard(){const b=document.querySelector(".board");if(b)b.style.height=Math.max(+S().board?.h||520,...[...b.querySelectorAll(".photo")].map(c=>c.offsetTop+c.offsetHeight+52))+"px"}
 document.addEventListener("load",e=>{if(e.target.closest&&e.target.closest(".photo"))fitBoard()},true);
 const canPhoto=()=>assets||mode==="local"||!!cloud;
 const src=p=>p.asset?"/_blob/"+p.asset:p.data;
 function memoriesPage(){
-  const ps=list("photos","ph"),h=Math.max(520,...ps.map(p=>p.y+360));
+  const ps=list("photos","ph"),size=S().board||{},h=Math.max(+size.h||520,...ps.map(p=>p.y+(+size.h?160:360)));
+  const pw=p=>+p.w?`min(${+p.w}px,96%)`:"min(200px,46%)";
   return `<div class="head" style="margin-top:4px"><h1>${t("memories")}</h1>${canPhoto()?`<button class="btn pri" data-a="photo">${icon("add")} ${t("addPhoto")}</button>`:""}</div><p class="small mut">${t("boardHint")}</p>
   <div class="frames" role="group" aria-label="${t("style")}">${FRAMES.map(k=>`<button class="mini ${(S().frame||"polaroid")===k?"on":""}" data-a="frame" data-v="${k}">${t("fr_"+k)}</button>`).join("")}</div>
-  <div class="board" style="height:${h}px">${ps.map(p=>`<div class="photo f-${frameOf(p)}" data-id="${p._id}" style="left:calc(${+p.x} * (100% - min(200px,46%)));top:${+p.y}px;z-index:${p.z%1e9||1};transform:rotate(${+p.rot}deg)"><img alt="${esc(p.caption)}" src="${esc(src(p))}"><div class="cap"><span dir="auto">${esc(p.caption||p.date)}</span><button data-a="cap" data-id="${p._id}" aria-label="${t("edit")}">✎</button></div></div>`).join("")}</div>`;
+  <div class="board" style="height:${h}px;width:${(+size.w||1)*100}%">${ps.map(p=>`<div class="photo f-${frameOf(p)}" data-id="${p._id}" style="width:${pw(p)};left:calc(${+p.x} * (100% - ${pw(p)}));top:${+p.y}px;z-index:${p.z%1e9||1};transform:rotate(${+p.rot}deg)"><img alt="${esc(p.caption)}" src="${esc(src(p))}"><div class="cap"><span dir="auto">${esc(p.caption||p.date)}</span><button data-a="cap" data-id="${p._id}" aria-label="${t("edit")}">✎</button></div>${arr?`<i class="psize"></i>`:""}</div>`).join("")}${arr?`<i class="bsize"></i>`:""}</div>`;
 }
 
 /* render */
@@ -1025,13 +1031,13 @@ function render(){
   const note=mode==="local"?t("local"):slow?t("slow"):mode==="loading"||!canWrite()?t("loading"):"";
   const sx=$("#tbl")?.scrollLeft,app=$("#app"),typing=document.activeElement?.id==="qi";
   app.className=arr?"arr":"";const keepY=scrollY;app.style.minHeight=app.offsetHeight+"px";charts=[];
-  app.innerHTML=(note?`<div class="banner" role="status">${note}</div>`:"")+(arr?`<div class="banner">${t("customHint")}<div class="seg" style="margin-top:8px"><button class="mini" data-a="look">${t("accent")} / ${t("shape")}</button><button class="mini" data-a="reset">${t("reset")}</button></div></div>`:"")+({habits:habitsPage,calendar:calendarPage,progress:progressPage,money:moneyPage,tasks:tasksPage,memories:memoriesPage})[page]();
+  app.innerHTML=(note?`<div class="banner" role="status">${note}</div>`:"")+(arr?`<div class="banner">${t(page==="memories"?"sizeHint":"customHint")}<div class="seg" style="margin-top:8px"><button class="mini" data-a="look">${t("accent")} / ${t("shape")}</button><button class="mini" data-a="reset">${t("reset")}</button></div></div>`:"")+({habits:habitsPage,calendar:calendarPage,progress:progressPage,money:moneyPage,tasks:tasksPage,memories:memoriesPage})[page]();
   drawCharts();pack();watch();if($("#pscroll"))$("#pscroll").scrollTop=pTop;app.style.minHeight="";if(!fresh)scrollTo(0,keepY);
   if(typing)$("#qi")?.focus({preventScroll:true});
   if(sx!=null&&$("#tbl"))$("#tbl").scrollLeft=sx;
   $("#nav").innerHTML=PAGES.map(([p,a,b])=>`<button data-a="go" data-v="${p}" ${p===page?'aria-current="page"':""}><span class="gl" style="--a:${a};--b:${b}">${icon(p)}</span>${t(p)}</button>`).join("")+`<hr>`+[["addnew","add",t("addNew")],["arr","custom",t(arr?"doneC":"customize")],["settings","gear",t("settings")]].map(([a,i,n])=>`<button data-a="${a}" title="${n}" aria-label="${n}" ${a==="arr"&&arr?'aria-current="true"':""}><span class="gl">${icon(i)}</span>${n}</button>`).join("");
   app.classList.toggle("money",page==="money");
-  if(fresh&&canWrite()){fresh=false;if(!calm())app.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"});reveal();rise()}
+  if(fresh&&canWrite()){fresh=false;if(!calm())app.animate([{opacity:0},{opacity:1}],{duration:300,easing:"ease-out"});reveal();rise()}fitBoard();
 }
 const PAGES=[["habits","#5fd08a","#178a62"],["calendar","#ff8a80","#d93d5c"],["progress","#c39bff","#7446d6"],["money","#ffd36e","#e08a12"],["tasks","#69d9e6","#1784a8"],["memories","#ff9fd0","#c6418c"]];
 const PATHS={habits:"M5 19C5 10 10 5 20 4c0 10-5 15-14 15zM5 20l8-9",list:"M4 6l2 2 3-4M4 16l2 2 3-4M12 7h8M12 17h8",calendar:"M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1zM4 10h16M8 3v4M16 3v4",progress:"M4 20V4M4 20h16M7 15l4-5 3 3 5-7",money:"M4 7h15a1 1 0 011 1v10a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1h12M15 13.500h2",tasks:"M5 4h5v6H5zM14 4h5v4h-5zM14 12h5v8h-5zM5 14h5v6H5z",memories:"M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.500 9h.01",add:"M12 5v14M5 12h14",custom:"M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",gear:"M12 9a3 3 0 100 6 3 3 0 000-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"};
@@ -1184,7 +1190,7 @@ const A={
   scenes:()=>sceneForm(),
   report:()=>monthReport(),
   flow:v=>{flowTab=v;render()},
-  reset:()=>setS({layout:{...S().layout,[page]:[]}}),
+  reset:()=>{setS({layout:{...S().layout,[page]:[]},...(page==="memories"?{board:{}}:{})});if(page==="memories")list("photos","ph").forEach(({_id,...p})=>{if(p.w)put("photos",_id,{...p,w:0})})},
   addnew:()=>{dlg.innerHTML=`<h2>${t("addNew")}</h2><div class="seg" style="margin-top:12px">${[["habit",t("habit")],["event",t("calendar")],["task",t("newTask")],["tx:in",t("addIn")],["tx:out",t("addOut")],["debt",t("debts")],["bill",t("bills")],["goal",t("goals")],...(canPhoto()?[["photo",t("addPhoto")]]:[])].map(([k,n])=>`<button class="btn" data-n="${k}">${n}</button>`).join("")}<button class="btn pri" data-n="">${t("close")}</button></div>`;
     dlg.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const [a,v]=b.dataset.n.split(":");dlg.close();if(a)A[a](v)});dlg.showModal()},
   settings,
@@ -1219,6 +1225,20 @@ function track(move,end){
 }
 document.addEventListener("pointerdown",e=>{
   if(!canWrite())return;
+  if(e.target.closest(".psize")){
+    e.preventDefault();const el=e.target.closest(".photo"),board=el.parentNode,x0=e.clientX,y0=e.clientY,w0=el.offsetWidth,left=el.offsetLeft;let w=w0,moved=false;
+    el.style.left=left+"px";
+    track(ev=>{moved=true;const dx=ev.clientX-x0,dy=ev.clientY-y0;w=Math.round(Math.max(110,Math.min(board.clientWidth-left,w0+(Math.abs(dx)>Math.abs(dy)?dx:dy))));el.style.width=w+"px";fitBoard()},
+      ()=>{const p=data.photos[el.dataset.id];if(moved&&p){dragging=false;put("photos",el.dataset.id,{...p,w,x:Math.min(1,left/Math.max(1,board.clientWidth-w))})}});
+    return;
+  }
+  if(e.target.closest(".bsize")){
+    e.preventDefault();const board=e.target.closest(".board"),x0=e.clientX,y0=e.clientY,w0=board.offsetWidth,h0=board.offsetHeight,full=board.parentNode.clientWidth;let size=null;
+    const low=Math.max(240,...[...board.querySelectorAll(".photo")].map(c=>c.offsetTop+c.offsetHeight+52));
+    track(ev=>{const w=Math.max(Math.min(320,full),Math.min(full,w0+ev.clientX-x0)),h=Math.round(Math.max(low,h0+ev.clientY-y0));size={w:w/full,h};board.style.width=w/full*100+"%";board.style.height=h+"px";if(ev.clientY>innerHeight-50)scrollBy(0,12)},
+      ()=>{if(size){dragging=false;setS({board:size})}});
+    return;
+  }
   const ph=e.target.closest(".photo");
   if(ph&&!e.target.closest("button")){
     const board=ph.parentNode,b=board.getBoundingClientRect(),dx=e.clientX-ph.offsetLeft,dy=e.clientY-ph.offsetTop;let moved=false,x=0,y=0;
